@@ -57,9 +57,9 @@ button.p:disabled{opacity:.45;cursor:not-allowed}
 .od{color:#b3261e;font-weight:bold}
 .note{color:#667;font-size:12px}
 footer{text-align:center;padding:14px;color:var(--b);font-size:12px}
-</style><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script></head><body>
-<header>Shah Investments</header>
-<div id="app"><aside id="sb"><button onclick="document.getElementById('sb').classList.toggle('c')" title="Collapse menu"><span>☰</span><span class="lb">Menu</span></button><button id="t1" class="on" onclick="tab(1)" title="Client Master"><span>👥</span><span class="lb">Client Master</span></button><button id="t2" onclick="tab(2)" title="Document Management"><span>🗂</span><span class="lb">Document Management</span></button><button id="t3" onclick="tab(3)" title="Risk Profile and Review"><span>📊</span><span class="lb">Risk Profile and Review</span></button><button id="t4" onclick="tab(4)" title="Clients Management"><span>👔</span><span class="lb">Clients Management</span></button><button id="t5" onclick="tab(5)" title="Research &amp; Advisory"><span>🔬</span><span class="lb">Research &amp; Advisory</span></button><button id="t6" onclick="tab(6)" title="Change of Broker"><span>🔁</span><span class="lb">Change of Broker</span></button></aside>
+</style><script src="../vendor/xlsx.core.min.js"></script><script src="../vendor/supabase.js"></script><script src="config.js"></script></head><body>
+<header style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Shah Investments</span><span id="hb" style="font-size:13px;font-weight:normal"></span></header><div id="warn" style="display:none;background:#fde8e6;color:#b3261e;padding:8px 20px;font-weight:bold"></div>
+<div id="app"><aside id="sb"><button onclick="document.getElementById('sb').classList.toggle('c')" title="Collapse menu"><span>☰</span><span class="lb">Menu</span></button><button id="t1" class="on" onclick="tab(1)" title="Client Master"><span>👥</span><span class="lb">Client Master</span></button><button id="t2" onclick="tab(2)" title="Document Management"><span>🗂</span><span class="lb">Document Management</span></button><button id="t3" onclick="tab(3)" title="Risk Profile and Review"><span>📊</span><span class="lb">Risk Profile and Review</span></button><button id="t4" onclick="tab(4)" title="Clients Management"><span>👔</span><span class="lb">Clients Management</span></button><button id="t5" onclick="tab(5)" title="Research &amp; Advisory"><span>🔬</span><span class="lb">Research &amp; Advisory</span></button><button id="t6" onclick="tab(6)" title="Change of Broker"><span>🔁</span><span class="lb">Change of Broker</span></button><button id="t7" onclick="tab(7)" title="Backup &amp; Settings"><span>💾</span><span class="lb">Backup &amp; Settings</span></button></aside>
 <main>
 <section id="s1">
 <div class="card row" style="justify-content:space-between;align-items:center">
@@ -130,28 +130,34 @@ footer{text-align:center;padding:14px;color:var(--b);font-size:12px}
 <div class="kp" id="cbk"></div>
 <div class="card"><div class="tw"><table><thead><tr><th>COB date</th><th>Client</th><th>Group</th><th>Scheme</th><th>Folio</th><th>Amount</th><th>ARN (previous broker)</th><th>RM</th><th></th></tr></thead><tbody id="cbt"></tbody></table></div></div>
 </section>
+<section id="s7" style="display:none">
+<div class="card"><h3>Backup</h3><p>All data and documents are saved inside this browser on this computer. Take a backup regularly (at least once a week) and keep it in a safe place, such as a pen drive or Google Drive.</p><p id="bkinfo" class="note"></p><div class="row"><button class="p" onclick="backup()">⬇ Download backup</button><button class="s" onclick="$('rf2').click()">⬆ Restore from backup</button><input type="file" id="rf2" accept=".json" style="display:none" onchange="restore(this)"></div></div>
+<div class="card"><h3>Storage</h3><p id="stinfo" class="note"></p></div>
+<div class="card"><h3>Start fresh</h3><p class="note">Use this to remove the sample data before entering real clients. Download a backup first if you need anything.</p><div class="row"><button class="s d" onclick="eraseAll()">Erase all data</button><button class="s" onclick="loadSample()">Load sample data</button></div></div>
+</section>
 </main></div>
 
 <div id="m" onclick="if(event.target==this)closeM()"><div class="box" id="mb"></div></div><div id="ts"></div>
 
 <script>
-let C=[],D=[],F=[],nid=1,sel=null,pick=new Set(),fa=[],ed=null;
+let C=[],D=[],F=[],sel=null,pick=new Set(),fa=[],ed=null;
 const $=s=>document.getElementById(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const ph=(t,n)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380"><rect width="600" height="380" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="4"/><text x="300" y="180" font-size="34" text-anchor="middle" fill="#1f4e9c">${t}</text><text x="300" y="225" font-size="22" text-anchor="middle" fill="#555">${n}</text></svg>`);
-const today=()=>new Date().toISOString().slice(0,10),cl=d=>C.find(c=>c.id==d.c);
-const toast=t=>{const e=$('ts');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2500)};
+const ph=(t,n)=>(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380"><rect width="600" height="380" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="4"/><text x="300" y="180" font-size="34" text-anchor="middle" fill="#1f4e9c">${t}</text><text x="300" y="225" font-size="22" text-anchor="middle" fill="#555">${n}</text></svg>`);
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date()),cl=d=>C.find(c=>c.id==d.c);
+const toast=t=>{save();const e=$('ts');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2500)};
 const head=g=>(C.find(c=>c.g==g)||{}).h;
 const path=(c,f)=>`${c.g} - ${head(c.g)} / ${c.n}${f?' / '+F.find(x=>x.id==f).n:''}`;
-function tab(n){[1,2,3,4,5,6].forEach(i=>{$('s'+i).style.display=i==n?'block':'none';$('t'+i).className=i==n?'on':''});n==2?drawDocs():n==3?drawRev():n==4?drawCM():n==5?drawRA():n==6?drawCOB():drawClients()}
-function closeM(){$('m').style.display='none';$('mb').innerHTML=''}
+function tab(n){[1,2,3,4,5,6,7].forEach(i=>{$('s'+i).style.display=i==n?'block':'none';$('t'+i).className=i==n?'on':''});n==2?drawDocs():n==3?drawRev():n==4?drawCM():n==5?drawRA():n==6?drawCOB():n==7?drawSet():drawClients()}
+function closeM(){$('m').style.display='none';$('mb').innerHTML='';urls.splice(0).forEach(u=>URL.revokeObjectURL(u));save()}
 function openM(h){$('mb').innerHTML=h;$('m').style.display='flex'}
 
 // ---- Client form
-function clientForm(id,pre){if(!pre)convLead=null;afterOnb=null;
+function clientForm(id,pre){convLead=null;afterOnb=null;
  const c=id?C.find(x=>x.id==id):{g:'',h:'',n:'',pan:'',rm:'',mo:'',em:'',rs:'Resident',pm:12,dob:'',ad:[],...(pre||{})};
  ed=id?c:null;fa=c.ad.map(a=>({...a}));
  const f=(l,i,v,x='')=>`<div><label>${l}</label><input id="${i}" value="${esc(v)}" ${x}></div>`;
- openM(`<h3>${id?'Edit client':'Add client'}</h3><div class="g">`+f('Group Code','gc',c.g,'oninput="fillHead()"')+f('Group Head Name','gh',c.h)+f('Client Name','cn',c.n)+f('PAN Number','pn',c.pan,'maxlength="10" style="text-transform:uppercase"')+f('RM','rm',c.rm)+f('Mobile Number','mo',c.mo,'maxlength="10"')+f('Email ID','em',c.em)+f('DOB / Incorporation Date','dob',c.dob||'','type="date"')+f('Portfolio Review Every (months)','pm',c.pm||12,'type="number" min="1" max="36"')+`<div><label>Residence Status</label><select id="rs" onchange="adrTypes()"><option>Resident</option><option ${c.rs=='NRI'?'selected':''}>NRI</option></select></div></div>
+ openM(`<h3>${id?'Edit client':'Add client'}</h3><div class="g">`+f('Group Code','gc',c.g,'oninput="fillHead()"')+f('Group Head Name','gh',c.h)+f('Client Name','cn',c.n)+f('PAN Number','pn',c.pan,'maxlength="10" style="text-transform:uppercase"')+f('RM','rm',c.rm)+f('Mobile Number','mo',c.mo,'maxlength="16"')+f('Email ID','em',c.em)+f('DOB / Incorporation Date','dob',c.dob||'','type="date"')+f('Portfolio Review Every (months)','pm',c.pm||12,'type="number" min="1" max="36"')+`<div><label>Residence Status</label><select id="rs" onchange="adrTypes()"><option>Resident</option><option ${c.rs=='NRI'?'selected':''}>NRI</option></select></div></div>
  <h3 style="margin-top:14px">Address</h3><div class="row"><div style="width:150px"><label>Type</label><select id="at"></select></div><div style="flex:1;min-width:200px"><label>Address</label><input id="ad"></div><button class="s" onclick="addAdr()">+ Add</button></div><div id="al" style="margin:6px 0 12px"></div>
  <button class="p" onclick="addClient()">${id?'Update':'Save'} client</button> <button class="s" onclick="closeM()">Cancel</button>${id?`<button class="s d" style="float:right" onclick="delClient(${id})">Delete client</button>`:''}`);
  adrTypes();
@@ -161,11 +167,14 @@ function addAdr(){const v=$('ad').value.trim();if(!v)return alert('Enter the add
 function drawAdr(){$('al').innerHTML=fa.map((a,i)=>`<span class="chip"><b>${a.t}:</b> ${esc(a.a)} <a href="#" onclick="fa.splice(${i},1);drawAdr();return false">x</a></span>`).join('')}
 function fillHead(){const h=head($('gc').value.trim().toUpperCase());if(h)$('gh').value=h}
 function addClient(){
- const c={id:nid++,g:$('gc').value.trim().toUpperCase(),h:$('gh').value.trim(),n:$('cn').value.trim(),pan:$('pn').value.trim().toUpperCase(),rm:$('rm').value.trim(),mo:$('mo').value.trim(),em:$('em').value.trim(),rs:$('rs').value,pm:Math.max(1,+$('pm').value||12),dob:$('dob').value,ad:[...fa]};
+ const c={id:0,g:$('gc').value.trim().toUpperCase(),h:$('gh').value.trim(),n:$('cn').value.trim(),pan:$('pn').value.trim().toUpperCase(),rm:$('rm').value.trim(),mo:$('mo').value.trim(),em:$('em').value.trim(),rs:$('rs').value,pm:Math.max(1,+$('pm').value||12),dob:$('dob').value,ad:[...fa]};
  if(!c.g||!c.h||!c.n)return alert('Group code, head name and client name are required.');
  if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(c.pan))return alert('PAN looks wrong. Format: ABCDE1234F');
  if(C.some(x=>x.pan==c.pan&&x.id!=(ed&&ed.id)))return alert('This PAN is already added.');
- if(ed)return saveEdit(c);
+ if(c.mo&&!(c.rs=='NRI'?/^\+?[0-9]{8,15}$/:/^[6-9][0-9]{9}$/).test(c.mo))return alert(c.rs=='NRI'?'Mobile number looks wrong. Use digits only, with country code if needed.':'Mobile number looks wrong. Enter the 10-digit mobile number.');
+ if(c.em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.em))return alert('Email ID looks wrong.');
+ if(ed){delete c.id;return saveEdit(c)}
+ c.id=newId();
  const first=!C.some(x=>x.g==c.g);C.push(c);
  if(convLead){const l=LD.find(x=>x.id==convLead);if(l){l.stage='Won';l.cid=c.id}convLead=null}
  if($('s4').style.display!='none')setTimeout(drawCM,0);C.forEach(x=>{if(x.g==c.g)x.h=c.h});
@@ -174,21 +183,21 @@ function addClient(){
 }
 function saveEdit(n){const o=ed,og=o.g;let all=false;
  if(n.g!=og&&C.some(x=>x.g==og&&x.id!=o.id)&&confirm(`Move all clients of group ${og} to ${n.g}?`))all=true;
- Object.assign(o,n,{id:o.id});
+ Object.assign(o,n);
  if(all)C.forEach(x=>{if(x.g==og)x.g=n.g});
  C.forEach(x=>{if(x.g==n.g)x.h=n.h});
  closeM();drawClients();toast('Updated. Folder names updated automatically.')}
 function delClient(id){const c=C.find(x=>x.id==id),n=D.filter(d=>d.c==id).length;
  openM(`<h3>Delete client - ${esc(c.n)}</h3><p>This will remove the client${n?`, ${n} document(s)`:''}, folders, tasks and history. This cannot be undone.</p><label>Type DELETE to confirm</label><input id="dx" class="w" autocomplete="off" oninput="$('dxb').disabled=this.value!=='DELETE'"><br><br><button class="p" id="dxb" disabled style="background:#b3261e;border-color:#b3261e" onclick="doDel(${id})">Delete client</button> <button class="s" onclick="clientForm(${id})">Cancel</button>`)}
 function doDel(id){if($('dx').value!=='DELETE')return;
- C=C.filter(x=>x.id!=id);CB=CB.filter(b=>b.c!=id);D=D.filter(d=>d.c!=id);A=A.filter(a=>!(a.k=='c'&&a.r==id));T=T.filter(t=>!(t.k=='c'&&t.r==id));F=F.filter(f=>f.c!=id);if(sel)sel=null;closeM();drawClients();if($('s4').style.display!='none')drawCM();toast('Client deleted')}
+ C=C.filter(x=>x.id!=id);CB=CB.filter(b=>b.c!=id);LD.forEach(l=>{if(l.cid==id)l.cid=0});rmDocs(d=>d.c==id);A=A.filter(a=>!(a.k=='c'&&a.r==id));T=T.filter(t=>!(t.k=='c'&&t.r==id));F=F.filter(f=>f.c!=id);if(sel)sel=null;closeM();drawClients();if($('s4').style.display!='none')drawCM();toast('Client deleted')}
 
 // ---- Client list
 function row(c){const has=t=>D.some(d=>d.c==c.id&&d.t==t),eye=(t,fn,ok)=>`<td><button class="e" title="${t}" ${ok?'':'disabled'} onclick="${fn}">👁</button></td>`;
  return `<tr><td>${esc(c.n)}</td><td>${c.pan}</td><td>${esc(c.rm)}</td><td>${esc(c.mo)}</td><td>${esc(c.em)}</td><td>${fd(c.dob)||'-'}</td><td>${c.rs}</td><td class="a">${c.ad.map(a=>`<span class="chip cp" title="Click to copy" data-t="${esc(a.a)}" onclick="cp(this)"><b>${a.t}:</b> ${esc(a.a)}</span>`).join('')}</td>`+
  eye('View PAN',`viewDocs(${c.id},'PAN')`,has('PAN'))+eye('View Aadhaar',`viewDocs(${c.id},'Aadhaar')`,has('Aadhaar'))+eye('Open folder files',`folderFiles(${c.id})`,D.some(d=>d.c==c.id))+
  `<td><button class="s" onclick="docModal(${c.id})">+ Doc</button> <button class="s" onclick="clientForm(${c.id})">Edit</button></td></tr>`}
-function drawClients(){
+function drawClients(){save();
  const q=$('cq').value.trim().toLowerCase(),L=C.filter(c=>!q||[c.g,c.h,c.n,c.pan,c.rm,c.mo,c.em].join(' ').toLowerCase().includes(q));
  let h='';[...new Set(L.map(c=>c.g))].forEach(g=>{const m=L.filter(c=>c.g==g);h+=`<tr class="gh"><td colspan="12">📁 ${g} - ${esc(m[0].h)} <span class="note">(${m.length} client${m.length>1?'s':''})</span></td></tr>`+m.map(row).join('')});
  $('ct').innerHTML=h||'<tr><td colspan="12" class="note">No clients found. Click + Add client.</td></tr>';
@@ -219,7 +228,7 @@ function bulkUp(){const f=$('xf').files[0];if(!f)return alert('Choose an Excel f
    const nri=/nri/i.test(k.residencestatus),ad=[];
    if(k.homeaddress)ad.push({t:'Home',a:k.homeaddress});if(k.businessaddress)ad.push({t:'Business',a:k.businessaddress});if(nri&&k.foreignaddress)ad.push({t:'Foreign',a:k.foreignaddress});
    if(!head(g))newG.add(g);
-   C.push({id:nid++,g,h,n,pan,rm:k.rm||'',mo:k.mobile||'',em:k.email||'',rs:nri?'NRI':'Resident',pm:Math.max(1,+k.reviewmonths||12),dob:nd(k.dateofbirthincorporation||''),ad});
+   C.push({id:newId(),g,h,n,pan,rm:k.rm||'',mo:k.mobile||'',em:k.email||'',rs:nri?'NRI':'Resident',pm:Math.max(1,+k.reviewmonths||12),dob:nd(k.dateofbirthincorporation||''),ad});
    C.forEach(x=>{if(x.g==g)x.h=h});ok++});
   $('xn').innerHTML=`${ok} client(s) added, ${newG.size} new group folder(s) created.`+(bad.length?`<br>Skipped: ${bad.map(esc).join('; ')}`:'');
   $('xf').value='';drawClients()};
@@ -229,10 +238,11 @@ function bulkUp(){const f=$('xf').files[0];if(!f)return alert('Choose an Excel f
 function docModal(cid,fid){if(!cid)return;const c=C.find(x=>x.id==cid);
  openM(`<h3>Add document - ${esc(c.n)}</h3><div class="g"><div><label>Document type</label><select id="dtp"><option>PAN</option><option>Aadhaar</option><option>Other</option></select></div><div><label>Save in</label><select id="dfo"><option value="0">Client folder</option>${F.filter(f=>f.c==cid).map(f=>`<option value="${f.id}" ${f.id==fid?'selected':''}>${esc(f.n)}</option>`).join('')}</select></div></div><br><label>File (image or PDF)</label><input type="file" id="dfl" accept="image/*,.pdf"><p class="note">Folder: ${esc(path(c))}</p><button class="p" onclick="saveDoc(${cid})">Save document</button> <button class="s" onclick="closeM()">Cancel</button>`)}
 function saveDoc(cid){const f=$('dfl').files[0];if(!f)return alert('Choose a file first.');
- const t=$('dtp').value,fo=+$('dfo').value,r=new FileReader();
- r.onload=()=>{D.push({id:nid++,c:cid,f:fo,t,name:f.name,mime:f.type,url:r.result,date:today()});closeM();drawClients();if($('s2').style.display!='none')drawDocs();toast('Document saved in client folder')};r.readAsDataURL(f)}
-function seed(c,t,date){D.push({id:nid++,c:c.id,f:0,t,name:`${c.n.replace(/ /g,'_')}_${t}.svg`,mime:'image/svg+xml',url:ph(t+' card',c.n),date})}
-function show(list,x=''){openM(list.map(d=>(!/^image\//.test(d.mime)?`<iframe src="${d.url}"></iframe>`:`<img src="${d.url}" alt="">`)+`<div class="note">${esc(d.name)} - ${d.t} - ${fd(d.date)}</div>`).join('<br>')+`<br>${x}<button class="s" onclick="closeM()">Close</button>`)}
+ const t=$('dtp').value,fo=+$('dfo').value;
+ addFile({c:cid,f:fo,t,name:f.name,mime:f.type,date:today()},f).then(()=>{closeM();drawClients();if($('s2').style.display!='none')drawDocs();toast('Document saved in client folder')},e=>alert('Could not save the file: '+e))}
+function seed(c,t,date){return addFile({c:c.id,f:0,t,name:`${c.n.replace(/ /g,'_')}_${t}.svg`,mime:'image/svg+xml',date},new Blob([ph(t+' card',c.n)],{type:'image/svg+xml'}))}
+async function show(list,x=''){const u=await Promise.all(list.map(d=>fileURL(d.id)));
+ openM(list.map((d,i)=>(!u[i]?'<p class="od">File not found.</p>':!/^image\//.test(d.mime)?`<iframe src="${u[i]}" ${d.mime=='text/html'?'sandbox':''}></iframe>`:`<img src="${u[i]}" alt="">`)+`<div class="note">${esc(d.name)} - ${d.t} - ${fd(d.date)} ${u[i]?`<a href="#" onclick="dl(${d.id});return false">Download</a>`:''}</div>`).join('<br>')+`<br>${x}<button class="s" onclick="closeM()">Close</button>`)}
 const viewDocs=(cid,t)=>show(D.filter(d=>d.c==cid&&d.t==t));
 function folderFiles(cid){const c=C.find(x=>x.id==cid);
  openM(`<h3>📂 ${esc(path(c))}</h3><table><thead><tr><th>File</th><th>Type</th><th>Folder</th><th>Date</th><th></th></tr></thead><tbody>`+D.filter(d=>d.c==cid).map(d=>`<tr><td>${esc(d.name)}</td><td>${d.t}</td><td>${d.f?esc(F.find(x=>x.id==d.f).n):'-'}</td><td>${fd(d.date)}</td><td><button class="s" onclick="show([D.find(x=>x.id==${d.id})])">Open</button></td></tr>`).join('')+`</tbody></table><br><button class="s" onclick="closeM()">Close</button>`)}
@@ -251,10 +261,10 @@ function drawTree(){
 function pickF(g,c,f){sel=g?{g,c,f}:null;pick.clear();drawDocs()}
 function newFolder(){const n=(prompt('New folder name (inside this client folder)')||'').trim();if(!n)return;
  if(F.some(f=>f.c==sel.c&&f.n.toLowerCase()==n.toLowerCase()))return alert('This folder already exists.');
- F.push({id:nid++,c:sel.c,n});drawDocs();toast('Folder created')}
+ F.push({id:newId(),c:sel.c,n});drawDocs();toast('Folder created')}
 function delFolder(){const f=F.find(x=>x.id==sel.f),n=D.filter(d=>d.f==f.id).length;if(!confirm(`Delete folder ${f.n}${n?` and its ${n} file(s)`:''}?`))return;
- D=D.filter(d=>d.f!=f.id);F=F.filter(x=>x.id!=f.id);sel={g:sel.g,c:sel.c};drawClients();drawDocs()}
-function drawDocs(){
+ rmDocs(d=>d.f==f.id);F=F.filter(x=>x.id!=f.id);sel={g:sel.g,c:sel.c};drawClients();drawDocs()}
+function drawDocs(){save();
  drawTree();
  const q=$('q').value.trim().toLowerCase(),ft=$('ft').value,so=$('so').value;
  const terms=$('bt').value.split(/[\n,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
@@ -269,19 +279,19 @@ function drawDocs(){
  $('ttl').textContent=!sel?'All documents':sel.f?F.find(x=>x.id==sel.f).n:sel.c?C.find(x=>x.id==sel.c).n:sel.g+' - '+grp()[sel.g].h;
  $('up').style.display=sel&&sel.c?'inline-block':'none';$('nf').style.display=sel&&sel.c&&!sel.f?'inline-block':'none';$('df').style.display=sel&&sel.f?'inline-block':'none';
  $('cnt').textContent=`${L.length} file(s), ${pick.size} selected`;window._L=L;
- $('dt').innerHTML=L.map(d=>{const c=cl(d);return `<tr><td><input type="checkbox" style="width:auto" ${pick.has(d.id)?'checked':''} onchange="tg(${d.id})"></td><td>${esc(d.name)}</td><td>${d.t}</td><td>${esc(c.n)}</td><td>${esc(path(c,d.f))}</td><td>${fd(d.date)}</td><td><button class="e" title="View" onclick="show([D.find(x=>x.id==${d.id})])">👁</button><a class="e" title="Download" href="${d.url}" download="${esc(d.name)}" style="text-decoration:none">⬇</a></td></tr>`}).join('')||'<tr><td colspan="7" class="note">No documents found.</td></tr>';
+ $('dt').innerHTML=L.map(d=>{const c=cl(d);return `<tr><td><input type="checkbox" style="width:auto" ${pick.has(d.id)?'checked':''} onchange="tg(${d.id})"></td><td>${esc(d.name)}</td><td>${d.t}</td><td>${esc(c.n)}</td><td>${esc(path(c,d.f))}</td><td>${fd(d.date)}</td><td><button class="e" title="View" onclick="show([D.find(x=>x.id==${d.id})])">👁</button><button class="e" title="Download" onclick="dl(${d.id})">⬇</button></td></tr>`}).join('')||'<tr><td colspan="7" class="note">No documents found.</td></tr>';
 }
 function tg(i){pick.has(i)?pick.delete(i):pick.add(i);$('cnt').textContent=`${window._L.length} file(s), ${pick.size} selected`}
 function selAll(){const all=window._L.every(d=>pick.has(d.id));window._L.forEach(d=>all?pick.delete(d.id):pick.add(d.id));drawDocs()}
-function bulkDl(){if(!pick.size)return alert('Select files first.');[...pick].forEach((id,i)=>setTimeout(()=>{const d=D.find(x=>x.id==id),a=document.createElement('a');a.href=d.url;a.download=d.name;a.click()},i*300))}
-function bulkDel(){if(!pick.size)return alert('Select files first.');if(!confirm(`Delete ${pick.size} file(s)?`))return;D=D.filter(d=>!pick.has(d.id));pick.clear();drawClients();drawDocs()}
+function bulkDl(){if(!pick.size)return alert('Select files first.');[...pick].forEach((id,i)=>setTimeout(()=>dl(id),i*400))}
+function bulkDel(){if(!pick.size)return alert('Select files first.');if(!confirm(`Delete ${pick.size} file(s)?`))return;rmDocs(d=>pick.has(d.id));pick.clear();drawClients();drawDocs();toast('Files deleted')}
 
 // ---- Portfolio review & risk profiling
 const days=d=>Math.floor((Date.now()-new Date(d))/864e5),lastRv=c=>{const r=c.rv||[];return r.length?r[r.length-1].date:''};
 const rvSt=c=>{const l=lastRv(c);return !l?['Never reviewed','bad']:days(l)>(c.pm||12)*30.4?['Due','bad']:['Up to date','ok']};
-const till=c=>{const d=new Date(c.rk.date);d.setMonth(d.getMonth()+(c.rk.vm||12));return d.toISOString().slice(0,10)};
-const rkSt=c=>!c.rk?['Not done','bad']:new Date()>new Date(till(c))?['Expired','bad']:['Valid','ok'];
-function drawRev(){if($('s4').style.display!='none')drawCM();
+const till=c=>{const d=new Date(c.rk.date+'T00:00');d.setMonth(d.getMonth()+(c.rk.vm||12));return ymd(d)};
+const rkSt=c=>!c.rk?['Not done','bad']:today()>till(c)?['Expired','bad']:['Valid','ok'];
+function drawRev(){save();if($('s4').style.display!='none')drawCM();
  const q=$('rq').value.trim().toLowerCase(),fl=$('rf').value;
  const L=C.filter(c=>(!q||[c.g,c.h,c.n,c.pan,c.rm].join(' ').toLowerCase().includes(q))&&(!fl||(fl=='r'&&rvSt(c)[1]=='bad')||(fl=='k'&&rkSt(c)[1]=='bad')));
  $('rsum').innerHTML=`Clients: <b>${C.length}</b> &nbsp; Review due: <b>${C.filter(c=>rvSt(c)[1]=='bad').length}</b> &nbsp; Risk profile pending or expired: <b>${C.filter(c=>rkSt(c)[1]=='bad').length}</b>`;
@@ -298,7 +308,7 @@ function saveRev(ids){const d=$('rd').value,n=$('rn').value.trim();if(!d)return 
 const RQ=[['Your age group',['Above 60','46 to 60','31 to 45','Up to 30']],['How long can you stay invested?',['Less than 1 year','1 to 3 years','3 to 7 years','More than 7 years']],['Main purpose of investing',['Protect my money','Regular income','Balanced growth','Maximum growth']],['If your investment falls 20% in a year, you would',['Sell everything','Sell a part','Hold and wait','Invest more']],['Your income is',['Uncertain','Somewhat stable','Stable','Very stable, with other savings']],['Your investing experience',['None','Only FD or insurance','Mutual funds','Mutual funds and shares']],['What matters more to you',['No loss, fixed return','Small ups and downs, slightly better than FD','Higher return, moderate ups and downs','Highest return, can accept big falls']]];
 const CAT=s=>s<=11?'Conservative':s<=15?'Moderately Conservative':s<=19?'Moderate':s<=23?'Moderately Aggressive':'Aggressive';
 const valSel=()=>`<label>Risk profile valid for</label><select id="vm"><option value="6">6 months</option><option value="12" selected>1 year</option><option value="24">2 years</option><option value="36">3 years</option><option value="60">5 years</option></select>`;
-const dataHtml=h=>'data:text/html;charset=utf-8,'+encodeURIComponent(h);
+const htmlBlob=h=>new Blob([h],{type:'text/html'});
 const riskDoc=(c,s,ans,vm,dt)=>'<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:Calibri,Arial;padding:20px"><h2>Risk Profile - '+esc(c.n)+'</h2><p>PAN: '+c.pan+' | Date: '+fd(dt)+' | Valid for: '+vm+' months</p><table border="1" cellpadding="6" style="border-collapse:collapse">'+RQ.map((q,i)=>'<tr><td>'+(i+1)+'. '+q[0]+'</td><td>'+q[1][ans[i]-1]+'</td></tr>').join('')+'</table><h3>Score: '+s+'/28 - '+CAT(s)+'</h3></body></html>';
 function riskModal(id){const c=C.find(x=>x.id==id);
  openM(`<h3>Risk profiling - ${esc(c.n)}</h3><p class="note">How will the client fill the risk profile?</p><div class="row"><button class="p" onclick="digitalForm(${id})">💻 Digital (fill here)</button><button class="s" onclick="physicalForm(${id})">🖨 Physical (download, sign, scan)</button></div><br><button class="s" onclick="closeM()">Cancel</button>`)}
@@ -308,8 +318,8 @@ function dlForm(id){const c=C.find(x=>x.id==id);
  const h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Risk Profile Form</title></head><body style="font-family:Calibri,Arial;padding:24px"><h2>Shah Investments - Risk Profile Form</h2><p>Client: <b>'+esc(c.n)+'</b> &nbsp; PAN: <b>'+c.pan+'</b> &nbsp; Date: ____________</p>'+RQ.map((q,i)=>'<p><b>'+(i+1)+'. '+q[0]+'</b><br>'+q[1].map((o,j)=>'&#9744; '+o+' ('+(j+1)+')').join(' &nbsp; ')+'</p>').join('')+'<p>Total score: ______ / 28 &nbsp; Risk category: ________________</p><p><br>Client signature: ______________________</p></body></html>';
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='Risk_Profile_Form_'+c.n.replace(/ /g,'_')+'.html';a.click()}
 function savePhys(id){const c=C.find(x=>x.id==id),f=$('pfl').files[0];if(!f)return alert('Upload the scanned form first.');
- const cat=$('pc').value,vm=+$('vm').value,r=new FileReader();
- r.onload=()=>{const d={id:nid++,c:id,f:0,t:'Risk Profile',name:f.name,mime:f.type,url:r.result,date:today()};D.push(d);c.rk={score:'',cat,date:today(),ans:[],vm,mode:'Physical',doc:d.id};closeM();drawRev();toast('Risk profile saved in client folder')};r.readAsDataURL(f)}
+ const cat=$('pc').value,vm=+$('vm').value;
+ addFile({c:id,f:0,t:'Risk Profile',name:f.name,mime:f.type,date:today()},f).then(d=>{c.rk={score:'',cat,date:today(),ans:[],vm,mode:'Physical',doc:d.id};closeM();drawRev();toast('Risk profile saved in client folder')},e=>alert('Could not save the file: '+e))}
 function viewRisk(id){const c=C.find(x=>x.id==id),d=D.find(x=>x.id==c.rk.doc);
  if(!d)return alert('Risk profile file not found in the client folder.');
  show([d],`<button class="p" onclick="riskModal(${id})">Redo risk profiling</button> `)}
@@ -317,9 +327,9 @@ function digitalForm(id){const c=C.find(x=>x.id==id),a=(c.rk&&c.rk.ans)||[];
  openM(`<h3>Risk profiling - ${esc(c.n)}</h3>`+RQ.map((q,i)=>`<div style="margin-bottom:10px"><label>${i+1}. ${q[0]}</label>`+q[1].map((o,j)=>`<div><label style="font-weight:normal;color:#1d2433;font-size:14px"><input type="radio" name="q${i}" value="${j+1}" ${a[i]==j+1?'checked':''} style="width:auto"> ${o}</label></div>`).join('')+'</div>').join('')+`<div style="max-width:240px;margin-bottom:10px">${valSel()}</div><button class="p" onclick="saveRisk(${id})">Submit risk profile</button> <button class="s" onclick="closeM()">Cancel</button>`)}
 function saveRisk(id){const c=C.find(x=>x.id==id),ans=RQ.map((q,i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);return r?+r.value:0});
  if(ans.includes(0))return alert('Please answer all 7 questions.');const s=ans.reduce((x,y)=>x+y,0);
- const vm=+$('vm').value,did=nid++;
- D.push({id:did,c:id,f:0,t:'Risk Profile',name:`Risk_Profile_${c.n.replace(/ /g,'_')}_${today()}.html`,mime:'text/html',url:dataHtml(riskDoc(c,s,ans,vm,today())),date:today()});
- c.rk={score:s,cat:CAT(s),date:today(),ans,vm,mode:'Digital',doc:did};closeM();drawRev();toast('Risk profile saved in client folder: '+c.rk.cat)}
+ const vm=+$('vm').value;
+ addFile({c:id,f:0,t:'Risk Profile',name:`Risk_Profile_${c.n.replace(/ /g,'_')}_${today()}.html`,mime:'text/html',date:today()},htmlBlob(riskDoc(c,s,ans,vm,today()))).then(d=>{
+ c.rk={score:s,cat:CAT(s),date:today(),ans,vm,mode:'Digital',doc:d.id};closeM();drawRev();if($('s5').style.display!='none')drawRA();toast('Risk profile saved in client folder: '+c.rk.cat)},e=>alert('Could not save: '+e))}
 function expR(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([['Group Code','Head','Client','PAN','Last Review','Review Status','Risk Profile','Score','Profiled On','Profile Status'],...C.map(c=>[c.g,c.h,c.n,c.pan,fd(lastRv(c)),rvSt(c)[0],c.rk?c.rk.cat:'',c.rk?c.rk.score:'',c.rk?fd(c.rk.date):'',rkSt(c)[0]])]);
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Review');XLSX.writeFile(wb,'Portfolio_Review_Tracker.xlsx')}
 
@@ -327,13 +337,13 @@ function expR(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([['Group Code'
 let A=[],T=[],LD=[],cmv=1,lsf='',convLead=null;
 const STG=['New','Contacted','Meeting fixed','Proposal shared','Won','Lost'];
 const fd=d=>d?String(d).split('-').reverse().join('-'):'';
-const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
 const who=(k,r)=>k=='c'?C.find(x=>x.id==r):LD.find(x=>x.id==r);
 const lastA=(k,r)=>A.filter(a=>a.k==k&&a.r==r).sort((a,b)=>b.date.localeCompare(a.date))[0];
 const openT=(k,r)=>T.filter(t=>t.k==k&&t.r==r&&!t.done).sort((a,b)=>a.due.localeCompare(b.due));
 const inr=v=>'₹'+(+v||0).toLocaleString('en-IN');
 function cmView(v){cmv=v;$('cm1').style.display=v==1?'block':'none';$('cm2').style.display=v==2?'block':'none';$('v1').className=v==1?'p':'s';$('v2').className=v==2?'p':'s';drawCM()}
-function drawCM(){const rms=[...new Set([...C.map(c=>c.rm),...LD.map(l=>l.rm)].filter(Boolean))].sort(),cur=$('crm').value;
+function drawCM(){save();const rms=[...new Set([...C.map(c=>c.rm),...LD.map(l=>l.rm)].filter(Boolean))].sort(),cur=$('crm').value;
  $('crm').innerHTML='<option value="">All RMs</option>'+rms.map(r=>`<option ${r==cur?'selected':''}>${esc(r)}</option>`).join('');
  cmv==1?drawEC():drawLeads()}
 function drawEC(){
@@ -349,12 +359,12 @@ function drawEC(){
 function doneT(id){T.find(t=>t.id==id).done=true;drawCM();toast('Task marked done')}
 function actForm(k,r){const w=who(k,r);openM(`<h3>Log call / meeting - ${esc(w.n)}</h3><div class="g"><div><label>Type</label><select id="aty"><option>Call</option><option>Meeting</option><option>WhatsApp</option><option>Email</option></select></div><div><label>Date</label><input type="date" id="adt" value="${today()}"></div></div><br><label>Discussion / note</label><textarea id="ant" rows="3"></textarea><br><label><input type="checkbox" id="afu" style="width:auto"> Add follow-up task</label><div class="g" style="margin-top:6px"><div><label>Follow-up date</label><input type="date" id="afd" value="${addD(7)}"></div></div><br><button class="p" onclick="saveAct('${k}',${r})">Save</button> <button class="s" onclick="closeM()">Cancel</button>`)}
 function saveAct(k,r){const d=$('adt').value;if(!d)return alert('Choose a date.');const ty=$('aty').value,fu=$('afu').checked&&$('afd').value;
- A.push({id:nid++,k,r,type:ty,date:d,note:$('ant').value.trim()});
- if(fu)T.push({id:nid++,k,r,title:'Follow up after '+ty.toLowerCase(),due:fu,done:false});
+ A.push({id:newId(),k,r,type:ty,date:d,note:$('ant').value.trim()});
+ if(fu)T.push({id:newId(),k,r,title:'Follow up after '+ty.toLowerCase(),due:fu,done:false});
  if(k=='l'){const l=who(k,r);if(l.stage=='New')l.stage='Contacted';if(fu)l.fu=fu}
  closeM();drawCM();toast('Saved')}
 function taskForm(k,r){const w=who(k,r);openM(`<h3>Task / reminder - ${esc(w.n)}</h3><div class="g"><div style="grid-column:1/-1"><label>Task</label><input id="tti" placeholder="e.g. Collect KYC, SIP renewal, birthday wish"></div><div><label>Due date</label><input type="date" id="tdu" value="${addD(1)}"></div></div><br><button class="p" onclick="saveTask('${k}',${r})">Save</button> <button class="s" onclick="closeM()">Cancel</button>`)}
-function saveTask(k,r){const t=$('tti').value.trim(),d=$('tdu').value;if(!t||!d)return alert('Enter task and due date.');T.push({id:nid++,k,r,title:t,due:d,done:false});closeM();drawCM();toast('Task added')}
+function saveTask(k,r){const t=$('tti').value.trim(),d=$('tdu').value;if(!t||!d)return alert('Enter task and due date.');T.push({id:newId(),k,r,title:t,due:d,done:false});closeM();drawCM();toast('Task added')}
 function c360(id){const c=C.find(x=>x.id==id),r=rvSt(c),s=rkSt(c),acts=A.filter(a=>a.k=='c'&&a.r==id).sort((a,b)=>b.date.localeCompare(a.date)),ts=T.filter(t=>t.k=='c'&&t.r==id).sort((a,b)=>a.done-b.done||a.due.localeCompare(b.due));
  openM(`<h3>${esc(c.n)} <span class="note">${c.g} - ${esc(c.h)} family</span></h3>
  <div class="g"><div><label>PAN</label>${c.pan}</div><div><label>Mobile</label>${esc(c.mo)}</div><div><label>Email</label>${esc(c.em)}</div><div><label>RM</label>${esc(c.rm)}</div><div><label>DOB / Inc. date</label>${fd(c.dob)||'-'}</div><div><label>Status</label>${c.rs}</div></div>
@@ -375,7 +385,7 @@ function leadForm(id){const l=id?LD.find(x=>x.id==id):{n:'',mo:'',em:'',src:'Ref
  openM(`<h3>${id?'Edit lead':'Add lead'}</h3><div class="g">`+f('Name','ln',l.n)+f('Mobile','lm',l.mo,'maxlength="10"')+f('Email','le',l.em)+sl('Source','ls',['Referral','Walk-in','Website','Social media','Seminar','Cold call','Other'],l.src)+sl('Interested in','li',['SIP','Lumpsum','SWP','Insurance','Tax saving','Retirement','Child education','Other'],l.int)+f('Expected amount (₹)','la',l.amt,'type="number" min="0"')+f('RM','lr',l.rm)+sl('Stage','lg',STG,l.stage)+f('Next follow-up','lf',l.fu,'type="date"')+`</div><br><label>Notes</label><textarea id="lno" rows="3">${esc(l.note)}</textarea><br><button class="p" onclick="saveLead(${id||0})">${id?'Update':'Save'} lead</button> <button class="s" onclick="closeM()">Cancel</button>`)}
 function saveLead(id){const o={n:$('ln').value.trim(),mo:$('lm').value.trim(),em:$('le').value.trim(),src:$('ls').value,int:$('li').value,amt:$('la').value,rm:$('lr').value.trim(),stage:$('lg').value,fu:$('lf').value,note:$('lno').value.trim()};
  if(!o.n||!o.mo)return alert('Name and mobile are required.');
- if(id)Object.assign(LD.find(x=>x.id==id),o);else LD.push({id:nid++,created:today(),...o});closeM();drawCM();toast(id?'Lead updated':'Lead added')}
+ if(id)Object.assign(LD.find(x=>x.id==id),o);else LD.push({id:newId(),created:today(),...o});closeM();drawCM();toast(id?'Lead updated':'Lead added')}
 function setStage(id,s){LD.find(x=>x.id==id).stage=s;drawCM()}
 function delLead(id){if(!confirm('Delete this lead?'))return;LD=LD.filter(x=>x.id!=id);A=A.filter(a=>!(a.k=='l'&&a.r==id));T=T.filter(t=>!(t.k=='l'&&t.r==id));drawCM()}
 function convert(id){const l=LD.find(x=>x.id==id);clientForm(0,{n:l.n,mo:l.mo,em:l.em,rm:l.rm});convLead=id}
@@ -385,7 +395,7 @@ function expL(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([['Name','Mobi
 // ---- Change of Broker
 let CB=[],afterOnb=null,cbRows=[];
 const arnN=v=>{v=String(v).trim().toUpperCase().replace(/\s/g,'');const m=v.match(/^(?:ARN-?)?(\d{1,7})$/);return m?'ARN-'+m[1]:''};
-function drawCOB(){
+function drawCOB(){save();
  const q=$('cbq').value.trim().toLowerCase(),mo=$('cbm').value,ms=[...new Set(CB.map(b=>b.dt.slice(0,7)))].sort().reverse();
  $('cbm').innerHTML='<option value="">All months</option>'+ms.map(m=>`<option value="${m}" ${m==mo?'selected':''}>${new Date(m+'-01T00:00').toLocaleString('en-IN',{month:'short',year:'numeric'})}</option>`).join('');
  const L=CB.filter(b=>{const c=C.find(x=>x.id==b.c);return c&&(!mo||b.dt.startsWith(mo))&&(!q||[c.n,c.pan,c.g,c.h,c.rm,b.sch,b.fo,b.arn].join(' ').toLowerCase().includes(q))}).sort((a,b)=>b.dt.localeCompare(a.dt)||b.id-a.id);
@@ -404,8 +414,8 @@ function cobSync(){const g=k=>[...document.querySelectorAll('.cb-'+k)].map(x=>x.
 function cobCheck(r,n){if(!r.sch)return n+': scheme name is required.';if(!r.fo)return n+': folio number is required.';if(!(+r.amt>0))return n+': enter the amount.';if(!arnN(r.arn))return n+': ARN number looks wrong. Example: ARN-12345';if(!r.dt)return n+': choose the COB date.';return ''}
 function cobSave(cid){cobSync();for(let i=0;i<cbRows.length;i++){const e=cobCheck(cbRows[i],'Scheme '+(i+1));if(e)return alert(e)}
  const dup=cbRows.find(r=>CB.some(b=>b.c==cid&&b.fo.toLowerCase()==r.fo.toLowerCase()&&b.sch.toLowerCase()==r.sch.toLowerCase()));if(dup&&!confirm(`Folio ${dup.fo} for this scheme is already entered for this client. Save anyway?`))return;
- cbRows.forEach(r=>CB.push({id:nid++,c:cid,sch:r.sch,fo:r.fo,amt:+r.amt,arn:arnN(r.arn),dt:r.dt}));
- A.push({id:nid++,k:'c',r:cid,type:'Change of broker',date:today(),note:cbRows.map(r=>r.sch+' (folio '+r.fo+') '+inr(r.amt)+' from '+arnN(r.arn)).join('; ')});
+ cbRows.forEach(r=>CB.push({id:newId(),c:cid,sch:r.sch,fo:r.fo,amt:+r.amt,arn:arnN(r.arn),dt:r.dt}));
+ A.push({id:newId(),k:'c',r:cid,type:'Change of broker',date:today(),note:cbRows.map(r=>r.sch+' (folio '+r.fo+') '+inr(r.amt)+' from '+arnN(r.arn)).join('; ')});
  const n=cbRows.length;cbRows=[];closeM();tab(6);toast(n+' COB entr'+(n>1?'ies':'y')+' saved')}
 function cobEdit(id){const b=CB.find(x=>x.id==id),c=C.find(x=>x.id==b.c);cbRows=[{...b}];
  openM(`<h3>Edit COB entry - ${esc(c.n)}</h3><div id="cbr"></div><button class="p" onclick="cobUpd(${id})">Update</button> <button class="s" onclick="closeM()">Cancel</button>`);cobRowsDraw()}
@@ -415,16 +425,17 @@ function expCOB(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([['COB Date'
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Change of Broker');XLSX.writeFile(wb,'Change_of_Broker.xlsx')}
 
 // ---- Research & Advisory
-let RC=[],rtab=1,raM='',raP='',raB='',raC=1,raAmt=100000;
+let RC=[],rtab=1,raM='',raP='',raB='',raC=0,raAmt=100000;
 const PROF=['Conservative','Moderately Conservative','Moderate','Moderately Aggressive','Aggressive'];
 const BK={Equity:['Large Cap','Flexi Cap','Large & Mid Cap','Mid Cap','Small Cap','ELSS','Index'],Hybrid:['Balanced Advantage','Aggressive Hybrid','Multi Asset','Equity Savings'],Debt:['Liquid','Short Duration','Corporate Bond','Gilt','Dynamic Bond']};
 const bkOf=c=>Object.keys(BK).find(b=>BK[b].includes(c)),ALLC=Object.values(BK).flat();
-let CR=[{n:'Consistent returns',w:25,d:'Beats its benchmark in most 3-year rolling periods'},{n:'Return for the risk taken',w:20,d:'Good return compared to how much it moves up and down'},{n:'Fall protection',w:15,d:'Falls less than the market in bad months'},{n:'Fund manager record',w:10,d:'Experience and past record of the fund manager'},{n:'Expense ratio',w:10,d:'Lower cost than similar funds'},{n:'Fund size',w:10,d:'Not too small, not too big for its category'},{n:'Portfolio quality',w:10,d:'Quality of stocks or bonds held'}];
-let AL={Conservative:[20,30,50,'Large cap and index only'],'Moderately Conservative':[35,30,35,'Large and flexi cap'],Moderate:[50,25,25,'Flexi, large and some mid cap'],'Moderately Aggressive':[65,20,15,'Add mid and small cap'],Aggressive:[80,10,10,'Mid and small cap allowed']};
+const defCR=()=>[{n:'Consistent returns',w:25,d:'Beats its benchmark in most 3-year rolling periods'},{n:'Return for the risk taken',w:20,d:'Good return compared to how much it moves up and down'},{n:'Fall protection',w:15,d:'Falls less than the market in bad months'},{n:'Fund manager record',w:10,d:'Experience and past record of the fund manager'},{n:'Expense ratio',w:10,d:'Lower cost than similar funds'},{n:'Fund size',w:10,d:'Not too small, not too big for its category'},{n:'Portfolio quality',w:10,d:'Quality of stocks or bonds held'}];
+const defAL=()=>({Conservative:[20,30,50,'Large cap and index only'],'Moderately Conservative':[35,30,35,'Large and flexi cap'],Moderate:[50,25,25,'Flexi, large and some mid cap'],'Moderately Aggressive':[65,20,15,'Add mid and small cap'],Aggressive:[80,10,10,'Mid and small cap allowed']});
+let CR=defCR(),AL=defAL();
 const fm=m=>new Date(m+'-01T00:00').toLocaleString('en-IN',{month:'short',year:'numeric'});
 const nextM=m=>{const d=new Date(m+'-01T00:00');d.setMonth(d.getMonth()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const CALLC={Add:'ok',Continue:'ok',Hold:'',Exit:'bad'};
-function drawRA(){$('rtabs').innerHTML=['Monthly Calls','Selection Criteria','Fund Allocation','Scheme Selection'].map((t,i)=>`<button class="${rtab==i+1?'p':'s'}" onclick="rtab=${i+1};drawRA()">${t}</button>`).join('');[raCalls,raCrit,raAlloc,raSel][rtab-1]()}
+function drawRA(){save();$('rtabs').innerHTML=['Monthly Calls','Selection Criteria','Fund Allocation','Scheme Selection'].map((t,i)=>`<button class="${rtab==i+1?'p':'s'}" onclick="rtab=${i+1};drawRA()">${t}</button>`).join('');[raCalls,raCrit,raAlloc,raSel][rtab-1]()}
 function raCalls(){const ms=[...new Set([today().slice(0,7),...RC.map(c=>c.m)])].sort().reverse();if(!ms.includes(raM))raM=ms.find(m=>RC.some(c=>c.m==m))||ms[0];
  const L=RC.filter(c=>c.m==raM&&(!raP||c.rp.includes(raP))&&(!raB||bkOf(c.cat)==raB)),opt=(a,v,all)=>`<option value="">${all}</option>`+a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
  const cats=[...new Set(L.map(c=>c.cat))].sort((a,b)=>ALLC.indexOf(a)-ALLC.indexOf(b));
@@ -434,17 +445,17 @@ function callForm(id){const c=id?RC.find(x=>x.id==id):{m:raM||today().slice(0,7)
  openM(`<h3>${id?'Edit call':'Publish monthly call'}</h3><div class="g"><div><label>Month</label><input type="month" id="clm" value="${c.m}"></div><div><label>Category</label><select id="clc">${Object.keys(BK).map(b=>`<optgroup label="${b}">${BK[b].map(x=>`<option ${x==c.cat?'selected':''}>${x}</option>`).join('')}</optgroup>`).join('')}</select></div><div style="grid-column:1/-1"><label>Scheme name (full name)</label><input id="cls" value="${esc(c.sch)}"></div><div><label>Call</label><select id="clk">${['Add','Continue','Hold','Exit'].map(x=>`<option ${x==c.call?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Published by</label><input id="clb" value="${esc(c.by)}"></div></div><br><label>Suitable for risk profiles</label><div>${PROF.map(p=>`<label style="font-weight:normal;color:#1d2433;font-size:14px;display:inline-block;margin-right:12px"><input type="checkbox" class="crp" value="${p}" ${c.rp.includes(p)?'checked':''} style="width:auto"> ${p}</label>`).join('')}</div><br><label>Reason / research note</label><textarea id="clw" rows="3">${esc(c.why)}</textarea><br><button class="p" onclick="saveCall(${id||0})">${id?'Update':'Publish'}</button> <button class="s" onclick="closeM()">Cancel</button>`)}
 function saveCall(id){const o={m:$('clm').value,cat:$('clc').value,sch:$('cls').value.trim(),call:$('clk').value,by:$('clb').value.trim(),rp:[...document.querySelectorAll('.crp:checked')].map(x=>x.value),why:$('clw').value.trim(),dt:today()};
  if(!o.m||!o.sch)return alert('Month and scheme name are required.');if(!o.rp.length)return alert('Select at least one risk profile.');
- if(id)Object.assign(RC.find(x=>x.id==id),o);else RC.push({id:nid++,...o});raM=o.m;closeM();drawRA();toast(id?'Call updated':'Call published')}
+ if(id)Object.assign(RC.find(x=>x.id==id),o);else RC.push({id:newId(),...o});raM=o.m;closeM();drawRA();toast(id?'Call updated':'Call published')}
 function delCall(id){if(!confirm('Delete this call?'))return;RC=RC.filter(x=>x.id!=id);drawRA()}
 function carry(){const n=nextM(raM),src=RC.filter(c=>c.m==raM&&c.call!='Exit');if(!src.length)return alert('No calls to carry forward.');
  if(RC.some(c=>c.m==n)&&!confirm(`${fm(n)} already has calls. Add these too?`))return;
- src.forEach(c=>RC.push({...c,rp:[...c.rp],id:nid++,m:n,call:c.call=='Add'?'Continue':c.call,dt:today()}));raM=n;drawRA();toast(src.length+' calls carried forward')}
+ src.forEach(c=>RC.push({...c,rp:[...c.rp],id:newId(),m:n,call:c.call=='Add'?'Continue':c.call,dt:today()}));raM=n;drawRA();toast(src.length+' calls carried forward')}
 function expRC(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([['Month','Asset class','Category','Scheme','Call','Suitable for','Reason','Published by','Date'],...RC.map(c=>[fm(c.m),bkOf(c.cat),c.cat,c.sch,c.call,c.rp.join(', '),c.why,c.by,fd(c.dt)])]);
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Monthly Calls');XLSX.writeFile(wb,'Monthly_Calls.xlsx')}
 function raCrit(){const tot=CR.reduce((s,c)=>s+(+c.w||0),0);
  $('ra').innerHTML=`<div class="card"><h3>Scheme selection process</h3><ol style="margin:0;padding-left:20px;line-height:1.8"><li>Check the client has a valid risk profile and the portfolio review is up to date.</li><li>Split the amount into Equity, Hybrid and Debt as per the Fund Allocation table for that risk profile.</li><li>Pick schemes only from this month's calls marked Add or Continue for that risk profile.</li><li>Shortlisted schemes are checked by the research team on the criteria below.</li><li>Save the selection to the client folder and take client consent before the transaction.</li></ol></div>
- <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Fund selection criteria</h3><span class="chip ${tot==100?'ok':'bad'}">Total weight: ${tot}%</span></div><br><div class="tw"><table><thead><tr><th>Criteria</th><th>Weight %</th><th>What we check</th><th></th></tr></thead><tbody>${CR.map((c,i)=>`<tr><td style="min-width:180px"><input value="${esc(c.n)}" onchange="CR[${i}].n=this.value"></td><td style="width:100px"><input type="number" min="0" max="100" value="${c.w}" onchange="CR[${i}].w=+this.value;drawRA()"></td><td style="min-width:280px;white-space:normal"><input value="${esc(c.d)}" onchange="CR[${i}].d=this.value"></td><td><button class="s sm d" onclick="CR.splice(${i},1);drawRA()">Remove</button></td></tr>`).join('')}</tbody></table></div><br><button class="s" onclick="CR.push({n:'New criteria',w:0,d:''});drawRA()">+ Add criteria</button> <span class="note">Weights should total 100%.</span></div>`}
-function raAlloc(){$('ra').innerHTML=`<div class="card"><h3>Fund allocation by risk profile</h3><div class="tw"><table><thead><tr><th>Risk profile</th><th>Equity %</th><th>Hybrid %</th><th>Debt %</th><th>Total</th><th>Equity guidance</th></tr></thead><tbody>${PROF.map(p=>{const a=AL[p],t=a[0]+a[1]+a[2];return `<tr><td><b>${p}</b></td>${[0,1,2].map(i=>`<td style="width:95px"><input type="number" min="0" max="100" value="${a[i]}" onchange="AL['${p}'][${i}]=+this.value;drawRA()"></td>`).join('')}<td><span class="chip ${t==100?'ok':'bad'}">${t}%</span></td><td style="min-width:220px"><input value="${esc(a[3])}" onchange="AL['${p}'][3]=this.value"></td></tr>`}).join('')}</tbody></table></div><p class="note">Yellow cells can be edited. Each row should total 100%.</p></div>`}
+ <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Fund selection criteria</h3><span class="chip ${tot==100?'ok':'bad'}">Total weight: ${tot}%</span></div><br><div class="tw"><table><thead><tr><th>Criteria</th><th>Weight %</th><th>What we check</th><th></th></tr></thead><tbody>${CR.map((c,i)=>`<tr><td style="min-width:180px"><input value="${esc(c.n)}" onchange="CR[${i}].n=this.value;save()"></td><td style="width:100px"><input type="number" min="0" max="100" value="${c.w}" onchange="CR[${i}].w=+this.value;drawRA()"></td><td style="min-width:280px;white-space:normal"><input value="${esc(c.d)}" onchange="CR[${i}].d=this.value;save()"></td><td><button class="s sm d" onclick="CR.splice(${i},1);drawRA()">Remove</button></td></tr>`).join('')}</tbody></table></div><br><button class="s" onclick="CR.push({n:'New criteria',w:0,d:''});drawRA()">+ Add criteria</button> <span class="note">Weights should total 100%.</span></div>`}
+function raAlloc(){$('ra').innerHTML=`<div class="card"><h3>Fund allocation by risk profile</h3><div class="tw"><table><thead><tr><th>Risk profile</th><th>Equity %</th><th>Hybrid %</th><th>Debt %</th><th>Total</th><th>Equity guidance</th></tr></thead><tbody>${PROF.map(p=>{const a=AL[p],t=a[0]+a[1]+a[2];return `<tr><td><b>${p}</b></td>${[0,1,2].map(i=>`<td style="width:95px"><input type="number" min="0" max="100" value="${a[i]}" onchange="AL['${p}'][${i}]=+this.value;drawRA()"></td>`).join('')}<td><span class="chip ${t==100?'ok':'bad'}">${t}%</span></td><td style="min-width:220px"><input value="${esc(a[3])}" onchange="AL['${p}'][3]=this.value;save()"></td></tr>`}).join('')}</tbody></table></div><p class="note">Yellow cells can be edited. Each row should total 100%.</p></div>`}
 function raSel(){const c=C.find(x=>x.id==raC),m=[...new Set(RC.map(x=>x.m))].sort().pop();
  let h=`<div class="card"><div class="row"><div style="width:280px"><label>Client</label><select onchange="raC=+this.value;drawRA()" style="background:#fff"><option value="0">Select client</option>${C.map(x=>`<option value="${x.id}" ${x.id==raC?'selected':''}>${esc(x.n)} (${x.pan})</option>`).join('')}</select></div><div style="width:180px"><label>Amount (₹)</label><input type="number" min="0" value="${raAmt}" onchange="raAmt=+this.value;drawRA()"></div></div></div>`;
  if(!c){$('ra').innerHTML=h+'<p class="note">Select a client to start.</p>';return}
@@ -459,25 +470,28 @@ function selPicks(){const c=C.find(x=>x.id==raC),a=AL[c.rk.cat],P=[];Object.keys
 function selSum(){const P=selPicks();$('ssum').innerHTML=P.length?`<h3 style="margin-top:14px">Selected schemes</h3><div class="tw"><table><thead><tr><th>Asset class</th><th>Scheme</th><th>Amount</th></tr></thead><tbody>${P.map(p=>`<tr><td>${p.b}</td><td>${esc(p.sch)}</td><td>${inr(p.amt)}</td></tr>`).join('')}<tr class="gh"><td colspan="2">Total</td><td>${inr(P.reduce((s,p)=>s+p.amt,0))}</td></tr></tbody></table></div><br><button class="p" onclick="saveSel()">Save selection to client folder</button>`:'<p class="note">Tick schemes above. The amount of each asset class is split equally between the ticked schemes.</p>'}
 function saveSel(){const c=C.find(x=>x.id==raC),P=selPicks(),t=today();
  const h='<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:Calibri,Arial;padding:20px"><h2>Scheme Selection - '+esc(c.n)+'</h2><p>PAN: '+c.pan+' | Risk profile: '+esc(c.rk.cat)+' | Date: '+fd(t)+' | RM: '+esc(c.rm)+'</p><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Asset class</th><th>Scheme</th><th>Amount</th></tr>'+P.map(p=>'<tr><td>'+p.b+'</td><td>'+esc(p.sch)+'</td><td>'+inr(p.amt)+'</td></tr>').join('')+'</table><p style="font-size:12px;color:#555">Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Past performance may or may not be sustained in future.</p></body></html>';
- D.push({id:nid++,c:c.id,f:0,t:'Scheme Selection',name:`Scheme_Selection_${c.n.replace(/ /g,'_')}_${t}.html`,mime:'text/html',url:dataHtml(h),date:t});
- A.push({id:nid++,k:'c',r:c.id,type:'Scheme selection',date:t,note:P.map(p=>p.sch+' '+inr(p.amt)).join('; ')});
- toast('Selection saved in client folder and logged in Clients Management')}
+ addFile({c:c.id,f:0,t:'Scheme Selection',name:`Scheme_Selection_${c.n.replace(/ /g,'_')}_${t}.html`,mime:'text/html',date:t},htmlBlob(h)).then(()=>{
+ A.push({id:newId(),k:'c',r:c.id,type:'Scheme selection',date:t,note:P.map(p=>p.sch+' '+inr(p.amt)).join('; ')});
+ toast('Selection saved in client folder and logged in Clients Management')},e=>alert('Could not save: '+e))}
 
-// demo data
-[['G101','Rajesh Mehta','Rajesh Mehta','ABCPM1234A','Sameera','9820000001','rajesh@example.com','Resident',[['Home','12 Hill Road, Thane'],['Business','Shop 4, Market Lane, Mumbai']]],
+// ---- Sample data (only for trying the software)
+async function sample(){const P=[],c1=[];
+ [['G101','Rajesh Mehta','Rajesh Mehta','ABCPM1234A','Sameera','9820000001','rajesh@example.com','Resident',[['Home','12 Hill Road, Thane'],['Business','Shop 4, Market Lane, Mumbai']]],
  ['G101','Rajesh Mehta','Sunita Mehta','ABCPM5678B','Sameera','9820000002','sunita@example.com','Resident',[['Home','12 Hill Road, Thane']]],
  ['G102','Anil Shah','Anil Shah','AAAPS4321C','Akash','9820000003','anil@example.com','NRI',[['Home','5 Lake View, Mumbai'],['Foreign','22 Orchard St, Singapore']]]
-].forEach(r=>{const c={id:nid++,g:r[0],h:r[1],n:r[2],pan:r[3],rm:r[4],mo:r[5],em:r[6],rs:r[7],ad:r[8].map(a=>({t:a[0],a:a[1]}))};C.push(c);seed(c,'PAN','2026-11-01');if(c.id!=2)seed(c,'Aadhaar','2026-11-03')});
-F.push({id:nid++,c:1,n:'KYC'});seed(C[0],'Other','2026-11-10');D[D.length-1].f=F[0].id;
-C[0].rv=[{date:'2026-03-10',note:'Yearly review done'}];const rd={id:nid++,c:1,f:0,t:'Risk Profile',name:'Risk_Profile_Rajesh_Mehta_2026-03-10.html',mime:'text/html',url:dataHtml(riskDoc(C[0],18,[3,3,3,3,2,2,2],12,'2026-03-10')),date:'2026-03-10'};D.push(rd);C[0].rk={score:18,cat:'Moderate',date:'2026-03-10',ans:[3,3,3,3,2,2,2],vm:12,mode:'Digital',doc:rd.id};C[2].rv=[{date:'2026-10-15',note:''}];
-C[0].dob='1975-11-08';C[1].dob='1979-'+today().slice(5);C[2].dob='1982-07-30';
-A.push({id:nid++,k:'c',r:1,type:'Call',date:'2026-11-05',note:'Discussed SIP top-up'},{id:nid++,k:'c',r:3,type:'Meeting',date:'2026-10-15',note:'Yearly review meeting'});
-T.push({id:nid++,k:'c',r:1,title:'Share SIP top-up form',due:'2026-11-18',done:false},{id:nid++,k:'c',r:3,title:'Collect FATCA form',due:addD(3),done:false});
-LD.push({id:nid++,n:'Priya Desai',mo:'9811111111',em:'priya@example.com',src:'Referral',int:'SIP',amt:'10000',rm:'Sameera',stage:'Contacted',fu:'2026-11-20',note:'Wants monthly SIP',created:'2026-11-02'},
- {id:nid++,n:'Vikram Rao',mo:'9822222222',em:'vikram@example.com',src:'Seminar',int:'Lumpsum',amt:'500000',rm:'Akash',stage:'Meeting fixed',fu:addD(2),note:'',created:'2026-11-10'},
- {id:nid++,n:'Neha Kulkarni',mo:'9833333333',em:'neha@example.com',src:'Website',int:'Tax saving',amt:'150000',rm:'Sameera',stage:'New',fu:addD(5),note:'',created:'2026-11-19'});
-LD.forEach(l=>{if(l.n=='Priya Desai')A.push({id:nid++,k:'l',r:l.id,type:'Call',date:'2026-11-06',note:'Intro call done'})});
-['2026-10','2026-11'].forEach(m=>[['Large Cap','Sample Bluechip Fund - Direct Plan - Growth','Continue',[0,1,2,3],'Steady record and low cost'],['Flexi Cap','Sample Flexi Cap Fund - Direct Plan - Growth',m=='2026-11'?'Add':'Continue',[1,2,3,4],'Consistent returns against benchmark'],['Mid Cap','Sample Midcap Opportunities Fund - Direct Plan - Growth','Add',[3,4],'Good fall protection for a mid cap fund'],['Small Cap','Sample Smallcap Fund - Direct Plan - Growth','Hold',[4],'Valuations high, no fresh money for now'],['Index','Sample Nifty 50 Index Fund - Direct Plan - Growth','Continue',[0,1,2,3,4],'Low cost core holding'],['Balanced Advantage','Sample Balanced Advantage Fund - Direct Plan - Growth','Add',[0,1,2,3],'Adjusts equity share with market levels'],['Multi Asset','Sample Multi Asset Allocation Fund - Direct Plan - Growth','Continue',[2,3,4],'Spread across equity, debt and gold'],['Liquid','Sample Liquid Fund - Direct Plan - Growth','Continue',[0,1,2,3,4],'For parking short term money'],['Short Duration','Sample Short Duration Fund - Direct Plan - Growth','Continue',[0,1,2,3],'Good quality bonds, low ups and downs'],['Corporate Bond','Sample Corporate Bond Fund - Direct Plan - Growth','Add',[0,1,2],'High rated bonds only']].forEach(x=>RC.push({id:nid++,m,cat:x[0],sch:x[1],call:x[2],rp:x[3].map(i=>PROF[i]),why:x[4],by:'Research Team',dt:m+'-01'})));
-CB.push({id:nid++,c:C[0].id,sch:'Sample Flexi Cap Fund - Regular Plan - Growth',fo:'1234567/89',amt:250000,arn:'ARN-11111',dt:'2026-11-12'},{id:nid++,c:C[2].id,sch:'Sample Liquid Fund - Regular Plan - Growth',fo:'9876543',amt:100000,arn:'ARN-22222',dt:'2026-12-02'});
-drawClients();
-</script></body></html>
+ ].forEach((r,i)=>{const c={id:newId(),g:r[0],h:r[1],n:r[2],pan:r[3],rm:r[4],mo:r[5],em:r[6],rs:r[7],pm:12,dob:'',ad:r[8].map(a=>({t:a[0],a:a[1]}))};C.push(c);P.push(seed(c,'PAN','2026-11-01'));if(i!=1)P.push(seed(c,'Aadhaar','2026-11-03'))});
+ const kyc={id:newId(),c:C[0].id,n:'KYC'};F.push(kyc);P.push(seed(C[0],'Other','2026-11-10').then(d=>{d.f=kyc.id}));
+ C[0].rv=[{date:'2026-03-10',note:'Yearly review done'}];C[2].rv=[{date:'2026-10-15',note:''}];
+ P.push(addFile({c:C[0].id,f:0,t:'Risk Profile',name:'Risk_Profile_Rajesh_Mehta_2026-03-10.html',mime:'text/html',date:'2026-03-10'},htmlBlob(riskDoc(C[0],18,[3,3,3,3,2,2,2],12,'2026-03-10'))).then(d=>{C[0].rk={score:18,cat:'Moderate',date:'2026-03-10',ans:[3,3,3,3,2,2,2],vm:12,mode:'Digital',doc:d.id}}));
+ C[0].dob='1975-11-08';C[1].dob='1979-'+today().slice(5);C[2].dob='1982-07-30';
+ A.push({id:newId(),k:'c',r:C[0].id,type:'Call',date:'2026-11-05',note:'Discussed SIP top-up'},{id:newId(),k:'c',r:C[2].id,type:'Meeting',date:'2026-10-15',note:'Yearly review meeting'});
+ T.push({id:newId(),k:'c',r:C[0].id,title:'Share SIP top-up form',due:'2026-11-18',done:false},{id:newId(),k:'c',r:C[2].id,title:'Collect FATCA form',due:addD(3),done:false});
+ LD.push({id:newId(),n:'Priya Desai',mo:'9811111111',em:'priya@example.com',src:'Referral',int:'SIP',amt:'10000',rm:'Sameera',stage:'Contacted',fu:'2026-11-20',note:'Wants monthly SIP',created:'2026-11-02'},
+  {id:newId(),n:'Vikram Rao',mo:'9822222222',em:'vikram@example.com',src:'Seminar',int:'Lumpsum',amt:'500000',rm:'Akash',stage:'Meeting fixed',fu:addD(2),note:'',created:'2026-11-10'},
+  {id:newId(),n:'Neha Kulkarni',mo:'9833333333',em:'neha@example.com',src:'Website',int:'Tax saving',amt:'150000',rm:'Sameera',stage:'New',fu:addD(5),note:'',created:'2026-11-19'});
+ LD.forEach(l=>{if(l.n=='Priya Desai')A.push({id:newId(),k:'l',r:l.id,type:'Call',date:'2026-11-06',note:'Intro call done'})});
+ ['2026-10','2026-11'].forEach(m=>[['Large Cap','Sample Bluechip Fund - Direct Plan - Growth','Continue',[0,1,2,3],'Steady record and low cost'],['Flexi Cap','Sample Flexi Cap Fund - Direct Plan - Growth',m=='2026-11'?'Add':'Continue',[1,2,3,4],'Consistent returns against benchmark'],['Mid Cap','Sample Midcap Opportunities Fund - Direct Plan - Growth','Add',[3,4],'Good fall protection for a mid cap fund'],['Small Cap','Sample Smallcap Fund - Direct Plan - Growth','Hold',[4],'Valuations high, no fresh money for now'],['Index','Sample Nifty 50 Index Fund - Direct Plan - Growth','Continue',[0,1,2,3,4],'Low cost core holding'],['Balanced Advantage','Sample Balanced Advantage Fund - Direct Plan - Growth','Add',[0,1,2,3],'Adjusts equity share with market levels'],['Multi Asset','Sample Multi Asset Allocation Fund - Direct Plan - Growth','Continue',[2,3,4],'Spread across equity, debt and gold'],['Liquid','Sample Liquid Fund - Direct Plan - Growth','Continue',[0,1,2,3,4],'For parking short term money'],['Short Duration','Sample Short Duration Fund - Direct Plan - Growth','Continue',[0,1,2,3],'Good quality bonds, low ups and downs'],['Corporate Bond','Sample Corporate Bond Fund - Direct Plan - Growth','Add',[0,1,2],'High rated bonds only']].forEach(x=>RC.push({id:newId(),m,cat:x[0],sch:x[1],call:x[2],rp:x[3].map(i=>PROF[i]),why:x[4],by:'Research Team',dt:m+'-01'})));
+ CB.push({id:newId(),c:C[0].id,sch:'Sample Flexi Cap Fund - Regular Plan - Growth',fo:'1234567/89',amt:250000,arn:'ARN-11111',dt:'2026-11-12'},{id:newId(),c:C[2].id,sch:'Sample Liquid Fund - Regular Plan - Growth',fo:'9876543',amt:100000,arn:'ARN-22222',dt:'2026-12-02'});
+ await Promise.all(P)}
+
+</script><script src="store.js"></script></body></html>
