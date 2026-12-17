@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shah Investments – Client Master &amp; Document System (Demo)</title>
+<style>
+:root{--b:#1f4e9c;--l:#eaf1fb;--y:#fff9c4;--bd:#c5d3ea}
+*{box-sizing:border-box}
+body{margin:0;font:14px Calibri,Arial,sans-serif;background:#f4f7fc;color:#1d2433}
+header{background:var(--b);color:#fff;padding:12px 20px;font-size:19px;font-weight:bold}
+#app{display:flex;min-height:calc(100vh - 100px)}
+aside{width:215px;flex:none;background:#fff;border-right:2px solid var(--b);padding:10px;transition:width .2s;overflow:hidden}
+aside.c{width:58px}aside.c .lb{display:none}
+aside button{display:flex;gap:10px;width:100%;align-items:center;padding:10px;margin-bottom:6px;border:1px solid var(--bd);background:#fff;color:var(--b);font:bold 14px Calibri,Arial;cursor:pointer;border-radius:6px;text-align:left;white-space:nowrap}
+aside button.on{background:var(--b);color:#fff}
+main{flex:1;min-width:0;padding:16px 20px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:6px;padding:14px;margin-bottom:14px}
+h3{margin:0 0 10px;color:var(--b);font-size:16px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+label{display:block;font-weight:bold;color:var(--b);font-size:12px;margin-bottom:3px}
+input,select,textarea{width:100%;padding:7px;border:1px solid var(--bd);border-radius:4px;font:inherit;background:var(--y)}
+input.w{background:#fff}
+textarea{resize:vertical}
+button.p,button.s{padding:7px 14px;border-radius:4px;cursor:pointer;font:bold 13px Calibri,Arial;border:1px solid var(--b)}
+button.p{background:var(--b);color:#fff}button.s{background:#fff;color:var(--b)}
+button.s.d{color:#b3261e;border-color:#b3261e}
+button.e{border:0;background:none;cursor:pointer;font-size:17px}
+button.e:disabled{opacity:.25;cursor:default}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th{background:var(--b);color:#fff;text-align:left;padding:7px 9px}
+td{padding:6px 9px;border-bottom:1px solid #dfe7f5}
+td.a{white-space:normal;min-width:230px}
+tr.gh td{background:#d6e3f7;color:var(--b);font-weight:bold}
+.chip{display:inline-block;background:var(--l);border:1px solid var(--bd);border-radius:12px;padding:2px 9px;margin:2px;font-size:12px}
+.chip b{color:var(--b)}
+.chip.ok{background:#e3f5e6;border-color:#8cc99a}.chip.bad{background:#fde8e6;border-color:#e6a19b}
+.cp{cursor:copy}.cp:hover{background:var(--y)}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+.dms{display:grid;grid-template-columns:270px 1fr;gap:14px}
+@media(max-width:800px){.dms{grid-template-columns:1fr}}
+.tree div{padding:5px 8px;border-radius:4px;cursor:pointer}
+.tree div:hover{background:var(--l)}.tree .on{background:var(--b);color:#fff}
+.tree .sub{margin-left:18px}.tree .sub2{margin-left:38px}
+.tree small{opacity:.7}
+#m{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+#m .box{background:#fff;border-radius:8px;padding:16px;max-width:720px;width:100%;max-height:90vh;overflow:auto}
+#m img,#m iframe{width:100%;border:1px solid var(--bd);margin-bottom:8px}
+#m iframe{height:420px}
+#ts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:8px 16px;border-radius:6px;display:none;z-index:10}
+.cmg{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}@media(max-width:1100px){.cmg{grid-template-columns:minmax(0,1fr)}}
+.cmg>*{min-width:0}
+td.wr{white-space:normal;min-width:130px}
+button.sm{padding:4px 8px;font-size:12px}
+button.p:disabled{opacity:.45;cursor:not-allowed}
+.kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kp div{background:#fff;border:1px solid var(--bd);border-left:4px solid var(--b);border-radius:6px;padding:10px;cursor:pointer;color:#445}
+.kp b{display:block;font-size:22px;color:var(--b)}
+.od{color:#b3261e;font-weight:bold}
+.note{color:#667;font-size:12px}
+footer{text-align:center;padding:14px;color:var(--b);font-size:12px}
+</style><script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script></head><body>
+<header>Shah Investments</header>
+<div id="app"><aside id="sb"><button onclick="document.getElementById('sb').classList.toggle('c')" title="Collapse menu"><span>☰</span><span class="lb">Menu</span></button><button id="t1" class="on" onclick="tab(1)" title="Client Master"><span>👥</span><span class="lb">Client Master</span></button><button id="t2" onclick="tab(2)" title="Document Management"><span>🗂</span><span class="lb">Document Management</span></button><button id="t3" onclick="tab(3)" title="Risk Profile and Review"><span>📊</span><span class="lb">Risk Profile and Review</span></button><button id="t4" onclick="tab(4)" title="Clients Management"><span>👔</span><span class="lb">Clients Management</span></button><button id="t5" onclick="tab(5)" title="Research &amp; Advisory"><span>🔬</span><span class="lb">Research &amp; Advisory</span></button><button id="t6" onclick="tab(6)" title="Change of Broker"><span>🔁</span><span class="lb">Change of Broker</span></button></aside>
+<main>
+<section id="s1">
+<div class="card row" style="justify-content:space-between;align-items:center">
+<div style="flex:1;max-width:340px"><input id="cq" class="w" placeholder="Search clients (name, PAN, group, RM...)" oninput="drawClients()"></div>
+<div class="row"><button class="p" onclick="clientForm()">+ Add client</button><button class="s" onclick="bulkModal()">⬆ Bulk upload</button><button class="s" onclick="expC()">⬇ Export</button></div>
+</div>
+<div class="card"><div class="tw"><table><thead><tr><th>Client</th><th>PAN</th><th>RM</th><th>Mobile</th><th>Email</th><th>DOB / Inc. date</th><th>Status</th><th>Address (click to copy)</th><th>PAN</th><th>Aadhaar</th><th>Other</th><th></th></tr></thead><tbody id="ct"></tbody></table></div></div>
+</section>
+
+<section id="s2" style="display:none">
+<div class="card"><div class="row">
+<div style="flex:2;min-width:220px"><label>Search (name, PAN, group, file, doc type)</label><input id="q" oninput="drawDocs()" placeholder="Type to search..."></div>
+<div><label>Doc type</label><select id="ft" onchange="drawDocs()"><option value="">All</option><option>PAN</option><option>Aadhaar</option><option>Other</option><option>Risk Profile</option><option>Scheme Selection</option></select></div>
+<div><label>Sort</label><select id="so" onchange="drawDocs()"><option value="d">Newest first</option><option value="n">File name</option><option value="c">Client name</option></select></div>
+<button class="s" onclick="document.getElementById('bk').style.display=document.getElementById('bk').style.display=='none'?'block':'none'">Bulk search</button>
+</div>
+<div id="bk" style="display:none;margin-top:10px"><label>Bulk search - paste many PANs, names or group codes (one per line or comma separated)</label><textarea id="bt" rows="4" oninput="drawDocs()"></textarea><div class="note" id="bn"></div></div>
+</div>
+<div class="dms">
+<div class="card"><h3>Folders</h3><input id="fs" class="w" placeholder="Search folders..." oninput="drawTree()" style="margin-bottom:8px"><div class="tree" id="tr"></div></div>
+<div class="card"><h3 id="ttl">All documents</h3>
+<div class="row" style="margin-bottom:8px">
+<button class="s" onclick="selAll()">Select all</button>
+<button class="s" onclick="bulkDl()">Download selected</button>
+<button class="s d" onclick="bulkDel()">Delete selected</button>
+<button class="s" onclick="expD()">⬇ Export list</button>
+<button class="p" id="up" onclick="docModal(sel.c,sel.f)" style="display:none">+ Upload here</button>
+<button class="p" id="nf" onclick="newFolder()" style="display:none">+ New folder</button>
+<button class="s d" id="df" onclick="delFolder()" style="display:none">Delete folder</button>
+<span class="note" id="cnt"></span></div>
+<div class="tw"><table><thead><tr><th></th><th>File</th><th>Type</th><th>Client</th><th>Folder</th><th>Date</th><th></th></tr></thead><tbody id="dt"></tbody></table></div>
+</div></div>
+</section>
+<section id="s3" style="display:none">
+<div class="card"><div class="row" style="justify-content:space-between;align-items:center">
+<div class="row"><div style="width:300px"><input id="rq" class="w" placeholder="Search family or client..." oninput="drawRev()"></div><div style="width:200px"><select id="rf" onchange="drawRev()"><option value="">All clients</option><option value="r">Review due</option><option value="k">Risk profile pending</option></select></div></div>
+<button class="s" onclick="expR()">⬇ Export</button></div>
+<div id="rsum" style="margin-top:10px"></div><div class="note">Review is due as per the months set for each client in Client Master (default 12). Risk profile validity is chosen when it is submitted (default 1 year).</div></div>
+<div class="card"><div class="tw"><table><thead><tr><th>Client name</th><th>PAN</th><th>Mobile</th><th>Email</th><th>Review every</th><th>Details</th><th>Last review</th><th>Since</th><th>Review status</th><th>Risk profile</th><th>Profiled on</th><th></th></tr></thead><tbody id="rt"></tbody></table></div></div>
+</section>
+<section id="s4" style="display:none">
+<div class="card row" style="justify-content:space-between;align-items:center">
+<div class="row"><button class="p" id="v1" onclick="cmView(1)">Existing Clients</button><button class="s" id="v2" onclick="cmView(2)">Leads &amp; Prospects</button></div>
+<div class="row"><div style="width:170px"><select id="crm" class="w" onchange="drawCM()" style="background:#fff"></select></div><div style="width:240px"><input id="cmq" class="w" placeholder="Search..." oninput="drawCM()"></div></div>
+</div>
+<div id="cm1">
+<div class="kp" id="ck"></div>
+<div class="cmg">
+<div class="card"><div class="row" style="margin-bottom:8px"><div style="width:220px"><select id="cf" onchange="drawCM()" style="background:#fff"><option value="">All clients</option><option value="t">Overdue tasks</option><option value="r">Review due</option><option value="k">Risk profile pending</option><option value="b">Birthday today</option></select></div></div>
+<div class="tw"><table><thead><tr><th>Client</th><th>RM</th><th>Mobile</th><th>Review</th><th>Risk profile</th><th>Last contact</th><th>Next task</th><th></th></tr></thead><tbody id="cmt"></tbody></table></div></div>
+<div class="card"><h3>Tasks and reminders</h3><div id="crem"></div></div>
+</div></div>
+<div id="cm2" style="display:none">
+<div class="kp" id="lk"></div>
+<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="row" id="lst"></div><div class="row"><button class="p" onclick="leadForm()">+ Add lead</button><button class="s" onclick="expL()">⬇ Export</button></div></div>
+<div class="tw"><table><thead><tr><th>Name</th><th>Mobile</th><th>Source</th><th>Interested in</th><th>Expected amount</th><th>RM</th><th>Stage</th><th>Next follow-up</th><th>Last contact</th><th></th></tr></thead><tbody id="lt"></tbody></table></div></div>
+</div>
+</section>
+<section id="s5" style="display:none">
+<div class="card row" style="justify-content:space-between;align-items:center"><div class="row" id="rtabs"></div><span class="note">For internal use by RMs</span></div>
+<div id="ra"></div>
+</section>
+<section id="s6" style="display:none">
+<div class="card row" style="justify-content:space-between;align-items:center">
+<div class="row"><div style="width:280px"><input id="cbq" class="w" placeholder="Search client, PAN, scheme, folio, ARN..." oninput="drawCOB()"></div><div style="width:160px"><select id="cbm" style="background:#fff" onchange="drawCOB()"></select></div></div>
+<div class="row"><button class="p" onclick="cobStart()">+ New COB entry</button><button class="s" onclick="expCOB()">⬇ Export</button></div>
+</div>
+<div class="kp" id="cbk"></div>
+<div class="card"><div class="tw"><table><thead><tr><th>COB date</th><th>Client</th><th>Group</th><th>Scheme</th><th>Folio</th><th>Amount</th><th>ARN (previous broker)</th><th>RM</th><th></th></tr></thead><tbody id="cbt"></tbody></table></div></div>
+</section>
+</main></div>
+
+<div id="m" onclick="if(event.target==this)closeM()"><div class="box" id="mb"></div></div><div id="ts"></div>
+
+<script>
+let C=[],D=[],F=[],nid=1,sel=null,pick=new Set(),fa=[],ed=null;
+const $=s=>document.getElementById(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ph=(t,n)=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="380"><rect width="600" height="380" fill="#eaf1fb" stroke="#1f4e9c" stroke-width="4"/><text x="300" y="180" font-size="34" text-anchor="middle" fill="#1f4e9c">${t}</text><text x="300" y="225" font-size="22" text-anchor="middle" fill="#555">${n}</text></svg>`);
+const today=()=>new Date().toISOString().slice(0,10),cl=d=>C.find(c=>c.id==d.c);
+const toast=t=>{const e=$('ts');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2500)};
+const head=g=>(C.find(c=>c.g==g)||{}).h;
+const path=(c,f)=>`${c.g} - ${head(c.g)} / ${c.n}${f?' / '+F.find(x=>x.id==f).n:''}`;
+function tab(n){[1,2,3,4,5,6].forEach(i=>{$('s'+i).style.display=i==n?'block':'none';$('t'+i).className=i==n?'on':''});n==2?drawDocs():n==3?drawRev():n==4?drawCM():n==5?drawRA():n==6?drawCOB():drawClients()}
+function closeM(){$('m').style.display='none';$('mb').innerHTML=''}
+function openM(h){$('mb').innerHTML=h;$('m').style.display='flex'}
+
+// ---- Client form
+function clientForm(id,pre){if(!pre)convLead=null;afterOnb=null;
+ const c=id?C.find(x=>x.id==id):{g:'',h:'',n:'',pan:'',rm:'',mo:'',em:'',rs:'Resident',pm:12,dob:'',ad:[],...(pre||{})};
+ ed=id?c:null;fa=c.ad.map(a=>({...a}));
+ const f=(l,i,v,x='')=>`<div><label>${l}</label><input id="${i}" value="${esc(v)}" ${x}></div>`;
+ openM(`<h3>${id?'Edit client':'Add client'}</h3><div class="g">`+f('Group Code','gc',c.g,'oninput="fillHead()"')+f('Group Head Name','gh',c.h)+f('Client Name','cn',c.n)+f('PAN Number','pn',c.pan,'maxlength="10" style="text-transform:uppercase"')+f('RM','rm',c.rm)+f('Mobile Number','mo',c.mo,'maxlength="10"')+f('Email ID','em',c.em)+f('DOB / Incorporation Date','dob',c.dob||'','type="date"')+f('Portfolio Review Every (months)','pm',c.pm||12,'type="number" min="1" max="36"')+`<div><label>Residence Status</label><select id="rs" onchange="adrTypes()"><option>Resident</option><option ${c.rs=='NRI'?'selected':''}>NRI</option></select></div></div>
+ <h3 style="margin-top:14px">Address</h3><div class="row"><div style="width:150px"><label>Type</label><select id="at"></select></div><div style="flex:1;min-width:200px"><label>Address</label><input id="ad"></div><button class="s" onclick="addAdr()">+ Add</button></div><div id="al" style="margin:6px 0 12px"></div>
+ <button class="p" onclick="addClient()">${id?'Update':'Save'} client</button> <button class="s" onclick="closeM()">Cancel</button>${id?`<button class="s d" style="float:right" onclick="delClient(${id})">Delete client</button>`:''}`);
+ adrTypes();
+}
+function adrTypes(){const o=['Home','Business'];if($('rs').value=='NRI')o.push('Foreign');$('at').innerHTML=o.map(x=>`<option>${x}</option>`).join('');fa=fa.filter(a=>o.includes(a.t));drawAdr()}
+function addAdr(){const v=$('ad').value.trim();if(!v)return alert('Enter the address first.');fa.push({t:$('at').value,a:v});$('ad').value='';drawAdr()}
+function drawAdr(){$('al').innerHTML=fa.map((a,i)=>`<span class="chip"><b>${a.t}:</b> ${esc(a.a)} <a href="#" onclick="fa.splice(${i},1);drawAdr();return false">x</a></span>`).join('')}
+function fillHead(){const h=head($('gc').value.trim().toUpperCase());if(h)$('gh').value=h}
+function addClient(){
+ const c={id:nid++,g:$('gc').value.trim().toUpperCase(),h:$('gh').value.trim(),n:$('cn').value.trim(),pan:$('pn').value.trim().toUpperCase(),rm:$('rm').value.trim(),mo:$('mo').value.trim(),em:$('em').value.trim(),rs:$('rs').value,pm:Math.max(1,+$('pm').value||12),dob:$('dob').value,ad:[...fa]};
+ if(!c.g||!c.h||!c.n)return alert('Group code, head name and client name are required.');
+ if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(c.pan))return alert('PAN looks wrong. Format: ABCDE1234F');
+ if(C.some(x=>x.pan==c.pan&&x.id!=(ed&&ed.id)))return alert('This PAN is already added.');
+ if(ed)return saveEdit(c);
+ const first=!C.some(x=>x.g==c.g);C.push(c);
+ if(convLead){const l=LD.find(x=>x.id==convLead);if(l){l.stage='Won';l.cid=c.id}convLead=null}
+ if($('s4').style.display!='none')setTimeout(drawCM,0);C.forEach(x=>{if(x.g==c.g)x.h=c.h});
+ closeM();drawClients();toast(first?`New folder created: ${c.g} - ${c.h} > ${c.n}`:`Added to existing group ${c.g}`);
+ if(afterOnb){const f=afterOnb;afterOnb=null;f(c.id)}
+}
+function saveEdit(n){const o=ed,og=o.g;let all=false;
+ if(n.g!=og&&C.some(x=>x.g==og&&x.id!=o.id)&&confirm(`Move all clients of group ${og} to ${n.g}?`))all=true;
+ Object.assign(o,n,{id:o.id});
+ if(all)C.forEach(x=>{if(x.g==og)x.g=n.g});
+ C.forEach(x=>{if(x.g==n.g)x.h=n.h});
+ closeM();drawClients();toast('Updated. Folder names updated automatically.')}
+function delClient(id){const c=C.find(x=>x.id==id),n=D.filter(d=>d.c==id).length;
+ openM(`<h3>Delete client - ${esc(c.n)}</h3><p>This will remove the client${n?`, ${n} document(s)`:''}, folders, tasks and history. This cannot be undone.</p><label>Type DELETE to confirm</label><input id="dx" class="w" autocomplete="off" oninput="$('dxb').disabled=this.value!=='DELETE'"><br><br><button class="p" id="dxb" disabled style="background:#b3261e;border-color:#b3261e" onclick="doDel(${id})">Delete client</button> <button class="s" onclick="clientForm(${id})">Cancel</button>`)}
+function doDel(id){if($('dx').value!=='DELETE')return;
+ C=C.filter(x=>x.id!=id);CB=CB.filter(b=>b.c!=id);D=D.filter(d=>d.c!=id);A=A.filter(a=>!(a.k=='c'&&a.r==id));T=T.filter(t=>!(t.k=='c'&&t.r==id));F=F.filter(f=>f.c!=id);if(sel)sel=null;closeM();drawClients();if($('s4').style.display!='none')drawCM();toast('Client deleted')}
+
+// ---- Client list
+function row(c){const has=t=>D.some(d=>d.c==c.id&&d.t==t),eye=(t,fn,ok)=>`<td><button class="e" title="${t}" ${ok?'':'disabled'} onclick="${fn}">👁</button></td>`;
+ return `<tr><td>${esc(c.n)}</td><td>${c.pan}</td><td>${esc(c.rm)}</td><td>${esc(c.mo)}</td><td>${esc(c.em)}</td><td>${fd(c.dob)||'-'}</td><td>${c.rs}</td><td class="a">${c.ad.map(a=>`<span class="chip cp" title="Click to copy" data-t="${esc(a.a)}" onclick="cp(this)"><b>${a.t}:</b> ${esc(a.a)}</span>`).join('')}</td>`+
+ eye('View PAN',`viewDocs(${c.id},'PAN')`,has('PAN'))+eye('View Aadhaar',`viewDocs(${c.id},'Aadhaar')`,has('Aadhaar'))+eye('Open folder files',`folderFiles(${c.id})`,D.some(d=>d.c==c.id))+
+ `<td><button class="s" onclick="docModal(${c.id})">+ Doc</button> <button class="s" onclick="clientForm(${c.id})">Edit</button></td></tr>`}
+function drawClients(){
+ const q=$('cq').value.trim().toLowerCase(),L=C.filter(c=>!q||[c.g,c.h,c.n,c.pan,c.rm,c.mo,c.em].join(' ').toLowerCase().includes(q));
+ let h='';[...new Set(L.map(c=>c.g))].forEach(g=>{const m=L.filter(c=>c.g==g);h+=`<tr class="gh"><td colspan="12">📁 ${g} - ${esc(m[0].h)} <span class="note">(${m.length} client${m.length>1?'s':''})</span></td></tr>`+m.map(row).join('')});
+ $('ct').innerHTML=h||'<tr><td colspan="12" class="note">No clients found. Click + Add client.</td></tr>';
+}
+function cp(e){const t=e.dataset.t,ok=()=>toast('Address copied');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()})}
+
+// ---- Excel
+const HD=['Group Code','Head Name','Client Name','PAN','RM','Mobile','Email','Residence Status','Home Address','Business Address','Foreign Address','Review Months','Date of Birth / Incorporation'];
+const need=()=>typeof XLSX=='undefined'?(alert('Excel library did not load. Check internet and reopen.'),true):false;
+function expC(){if(need())return;const a=(c,t)=>c.ad.filter(x=>x.t==t).map(x=>x.a).join(' | ');
+ const ws=XLSX.utils.aoa_to_sheet([HD,...C.map(c=>[c.g,c.h,c.n,c.pan,c.rm,c.mo,c.em,c.rs,a(c,'Home'),a(c,'Business'),a(c,'Foreign'),c.pm||12,fd(c.dob)])]);
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Clients');XLSX.writeFile(wb,'Client_Master_Export.xlsx')}
+function expD(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([['File','Type','Client','PAN','Folder','Date'],...window._L.map(d=>{const c=cl(d);return [d.name,d.t,c.n,c.pan,path(c,d.f),fd(d.date)]})]);
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Documents');XLSX.writeFile(wb,'Documents_List.xlsx')}
+function tpl(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([HD,['G201','Ramesh Jain','Ramesh Jain','ABCPJ1234K','Sameera','9800000000','ramesh@example.com','Resident','Home address here','Business address here','','12','15-01-1980']]);
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Clients');XLSX.writeFile(wb,'Client_Master_Template.xlsx')}
+function bulkModal(){openM(`<h3>Bulk upload clients</h3><p class="note">Use the template (or a file from Export). Existing groups are reused, new groups get new folders.</p><div class="row"><input type="file" id="xf" accept=".xlsx,.xls,.csv" style="width:auto;background:#fff"><button class="p" onclick="bulkUp()">Upload</button><button class="s" onclick="tpl()">Download template</button></div><p class="note" id="xn"></p><button class="s" onclick="closeM()">Close</button>`)}
+const nd=v=>{v=String(v).trim();if(/^\d{5}$/.test(v))return new Date(Math.round((+v-25569)*864e5)).toISOString().slice(0,10);const m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):/^\d{4}-\d{2}-\d{2}$/.test(v)?v:''};
+function bulkUp(){const f=$('xf').files[0];if(!f)return alert('Choose an Excel file first.');if(need())return;
+ const r=new FileReader();r.onload=()=>{
+  const wb=XLSX.read(r.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
+  let ok=0,bad=[],newG=new Set();
+  rows.forEach((o,i)=>{const k={};for(const x in o)k[x.toLowerCase().replace(/[^a-z]/g,'')]=String(o[x]).trim();
+   const g=(k.groupcode||'').toUpperCase(),h=k.headname||head(g)||'',n=k.clientname,pan=(k.pan||'').toUpperCase(),row='Row '+(i+2);
+   if(!g||!h||!n)return bad.push(row+': group, head or client name missing');
+   if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan))return bad.push(row+': wrong PAN');
+   if(C.some(x=>x.pan==pan))return bad.push(row+': PAN already added');
+   const nri=/nri/i.test(k.residencestatus),ad=[];
+   if(k.homeaddress)ad.push({t:'Home',a:k.homeaddress});if(k.businessaddress)ad.push({t:'Business',a:k.businessaddress});if(nri&&k.foreignaddress)ad.push({t:'Foreign',a:k.foreignaddress});
+   if(!head(g))newG.add(g);
+   C.push({id:nid++,g,h,n,pan,rm:k.rm||'',mo:k.mobile||'',em:k.email||'',rs:nri?'NRI':'Resident',pm:Math.max(1,+k.reviewmonths||12),dob:nd(k.dateofbirthincorporation||''),ad});
+   C.forEach(x=>{if(x.g==g)x.h=h});ok++});
+  $('xn').innerHTML=`${ok} client(s) added, ${newG.size} new group folder(s) created.`+(bad.length?`<br>Skipped: ${bad.map(esc).join('; ')}`:'');
+  $('xf').value='';drawClients()};
+ r.readAsArrayBuffer(f)}
+
+// ---- Documents
+function docModal(cid,fid){if(!cid)return;const c=C.find(x=>x.id==cid);
+ openM(`<h3>Add document - ${esc(c.n)}</h3><div class="g"><div><label>Document type</label><select id="dtp"><option>PAN</option><option>Aadhaar</option><option>Other</option></select></div><div><label>Save in</label><select id="dfo"><option value="0">Client folder</option>${F.filter(f=>f.c==cid).map(f=>`<option value="${f.id}" ${f.id==fid?'selected':''}>${esc(f.n)}</option>`).join('')}</select></div></div><br><label>File (image or PDF)</label><input type="file" id="dfl" accept="image/*,.pdf"><p class="note">Folder: ${esc(path(c))}</p><button class="p" onclick="saveDoc(${cid})">Save document</button> <button class="s" onclick="closeM()">Cancel</button>`)}
+function saveDoc(cid){const f=$('dfl').files[0];if(!f)return alert('Choose a file first.');
+ const t=$('dtp').value,fo=+$('dfo').value,r=new FileReader();
+ r.onload=()=>{D.push({id:nid++,c:cid,f:fo,t,name:f.name,mime:f.type,url:r.result,date:today()});closeM();drawClients();if($('s2').style.display!='none')drawDocs();toast('Document saved in client folder')};r.readAsDataURL(f)}
+function seed(c,t,date){D.push({id:nid++,c:c.id,f:0,t,name:`${c.n.replace(/ /g,'_')}_${t}.svg`,mime:'image/svg+xml',url:ph(t+' card',c.n),date})}
+function show(list,x=''){openM(list.map(d=>(!/^image\//.test(d.mime)?`<iframe src="${d.url}"></iframe>`:`<img src="${d.url}" alt="">`)+`<div class="note">${esc(d.name)} - ${d.t} - ${fd(d.date)}</div>`).join('<br>')+`<br>${x}<button class="s" onclick="closeM()">Close</button>`)}
+const viewDocs=(cid,t)=>show(D.filter(d=>d.c==cid&&d.t==t));
+function folderFiles(cid){const c=C.find(x=>x.id==cid);
+ openM(`<h3>📂 ${esc(path(c))}</h3><table><thead><tr><th>File</th><th>Type</th><th>Folder</th><th>Date</th><th></th></tr></thead><tbody>`+D.filter(d=>d.c==cid).map(d=>`<tr><td>${esc(d.name)}</td><td>${d.t}</td><td>${d.f?esc(F.find(x=>x.id==d.f).n):'-'}</td><td>${fd(d.date)}</td><td><button class="s" onclick="show([D.find(x=>x.id==${d.id})])">Open</button></td></tr>`).join('')+`</tbody></table><br><button class="s" onclick="closeM()">Close</button>`)}
+
+// ---- DMS
+const grp=()=>{const m={};C.forEach(c=>(m[c.g]=m[c.g]||{h:c.h,cl:[]}).cl.push(c));return m};
+function drawTree(){
+ const m=grp(),fq=$('fs').value.trim().toLowerCase();
+ let h=`<div class="${!sel?'on':''}" onclick="pickF(null)">📁 All documents <small>(${D.length})</small></div>`;
+ for(const g in m){const gm=(g+' '+m[g].h).toLowerCase().includes(fq),cls=m[g].cl.filter(c=>gm||(c.n+' '+c.pan).toLowerCase().includes(fq));if(!gm&&!cls.length)continue;
+  h+=`<div class="${sel&&sel.g==g&&!sel.c?'on':''}" onclick="pickF('${g}')">📁 ${g} - ${esc(m[g].h)} <small>(${D.filter(d=>cl(d).g==g).length})</small></div>`;
+  cls.forEach(c=>{h+=`<div class="sub ${sel&&sel.c==c.id&&!sel.f?'on':''}" onclick="pickF('${g}',${c.id})">📂 ${esc(c.n)} <small>(${D.filter(d=>d.c==c.id).length})</small></div>`;
+   F.filter(f=>f.c==c.id).forEach(f=>h+=`<div class="sub2 ${sel&&sel.f==f.id?'on':''}" onclick="pickF('${g}',${c.id},${f.id})">📁 ${esc(f.n)} <small>(${D.filter(d=>d.f==f.id).length})</small></div>`)})}
+ $('tr').innerHTML=h;
+}
+function pickF(g,c,f){sel=g?{g,c,f}:null;pick.clear();drawDocs()}
+function newFolder(){const n=(prompt('New folder name (inside this client folder)')||'').trim();if(!n)return;
+ if(F.some(f=>f.c==sel.c&&f.n.toLowerCase()==n.toLowerCase()))return alert('This folder already exists.');
+ F.push({id:nid++,c:sel.c,n});drawDocs();toast('Folder created')}
+function delFolder(){const f=F.find(x=>x.id==sel.f),n=D.filter(d=>d.f==f.id).length;if(!confirm(`Delete folder ${f.n}${n?` and its ${n} file(s)`:''}?`))return;
+ D=D.filter(d=>d.f!=f.id);F=F.filter(x=>x.id!=f.id);sel={g:sel.g,c:sel.c};drawClients();drawDocs()}
+function drawDocs(){
+ drawTree();
+ const q=$('q').value.trim().toLowerCase(),ft=$('ft').value,so=$('so').value;
+ const terms=$('bt').value.split(/[\n,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+ const hay=d=>{const c=cl(d);return [d.name,d.t,c.n,c.pan,c.g,c.h,c.rm,c.mo,c.em,d.f?F.find(x=>x.id==d.f).n:''].join(' ').toLowerCase()};
+ let L=D.filter(d=>{const c=cl(d);
+  if(sel&&(c.g!=sel.g||(sel.c&&c.id!=sel.c)||(sel.f&&d.f!=sel.f)))return false;
+  if(ft&&d.t!=ft)return false;
+  const h=hay(d);if(q&&!q.split(/\s+/).every(w=>h.includes(w)))return false;
+  if(terms.length&&!terms.some(t=>h.includes(t)))return false;return true});
+ L.sort((a,b)=>so=='n'?a.name.localeCompare(b.name):so=='c'?cl(a).n.localeCompare(cl(b).n):b.date.localeCompare(a.date)||b.id-a.id);
+ $('bn').innerHTML=terms.length?`${terms.length} terms searched. Not found: ${terms.filter(t=>!D.some(d=>hay(d).includes(t))).map(esc).join(', ')||'none'}`:'';
+ $('ttl').textContent=!sel?'All documents':sel.f?F.find(x=>x.id==sel.f).n:sel.c?C.find(x=>x.id==sel.c).n:sel.g+' - '+grp()[sel.g].h;
+ $('up').style.display=sel&&sel.c?'inline-block':'none';$('nf').style.display=sel&&sel.c&&!sel.f?'inline-block':'none';$('df').style.display=sel&&sel.f?'inline-block':'none';
+ $('cnt').textContent=`${L.length} file(s), ${pick.size} selected`;window._L=L;
+ $('dt').innerHTML=L.map(d=>{const c=cl(d);return `<tr><td><input type="checkbox" style="width:auto" ${pick.has(d.id)?'checked':''} onchange="tg(${d.id})"></td><td>${esc(d.name)}</td><td>${d.t}</td><td>${esc(c.n)}</td><td>${esc(path(c,d.f))}</td><td>${fd(d.date)}</td><td><button class="e" title="View" onclick="show([D.find(x=>x.id==${d.id})])">👁</button><a class="e" title="Download" href="${d.url}" download="${esc(d.name)}" style="text-decoration:none">⬇</a></td></tr>`}).join('')||'<tr><td colspan="7" class="note">No documents found.</td></tr>';
+}
+function tg(i){pick.has(i)?pick.delete(i):pick.add(i);$('cnt').textContent=`${window._L.length} file(s), ${pick.size} selected`}
+function selAll(){const all=window._L.every(d=>pick.has(d.id));window._L.forEach(d=>all?pick.delete(d.id):pick.add(d.id));drawDocs()}
+function bulkDl(){if(!pick.size)return alert('Select files first.');[...pick].forEach((id,i)=>setTimeout(()=>{const d=D.find(x=>x.id==id),a=document.createElement('a');a.href=d.url;a.download=d.name;a.click()},i*300))}
+function bulkDel(){if(!pick.size)return alert('Select files first.');if(!confirm(`Delete ${pick.size} file(s)?`))return;D=D.filter(d=>!pick.has(d.id));pick.clear();drawClients();drawDocs()}
+
+// ---- Portfolio review & risk profiling
+const days=d=>Math.floor((Date.now()-new Date(d))/864e5),lastRv=c=>{const r=c.rv||[];return r.length?r[r.length-1].date:''};
+const rvSt=c=>{const l=lastRv(c);return !l?['Never reviewed','bad']:days(l)>(c.pm||12)*30.4?['Due','bad']:['Up to date','ok']};
+const till=c=>{const d=new Date(c.rk.date);d.setMonth(d.getMonth()+(c.rk.vm||12));return d.toISOString().slice(0,10)};
+const rkSt=c=>!c.rk?['Not done','bad']:new Date()>new Date(till(c))?['Expired','bad']:['Valid','ok'];
+function drawRev(){if($('s4').style.display!='none')drawCM();
+ const q=$('rq').value.trim().toLowerCase(),fl=$('rf').value;
+ const L=C.filter(c=>(!q||[c.g,c.h,c.n,c.pan,c.rm].join(' ').toLowerCase().includes(q))&&(!fl||(fl=='r'&&rvSt(c)[1]=='bad')||(fl=='k'&&rkSt(c)[1]=='bad')));
+ $('rsum').innerHTML=`Clients: <b>${C.length}</b> &nbsp; Review due: <b>${C.filter(c=>rvSt(c)[1]=='bad').length}</b> &nbsp; Risk profile pending or expired: <b>${C.filter(c=>rkSt(c)[1]=='bad').length}</b>`;
+ let h='';[...new Set(L.map(c=>c.g))].forEach(g=>{const m=L.filter(c=>c.g==g);
+  h+=`<tr class="gh"><td colspan="11">📁 ${g} - ${esc(m[0].h)} family <span class="note">(${m.length})</span></td><td style="padding:4px 9px"><button class="s" style="width:100%" onclick="revModal([${m.map(c=>c.id)}])">Mark whole family reviewed</button></td></tr>`+m.map(c=>{const l=lastRv(c),a=rvSt(c),k=rkSt(c);
+   return `<tr><td>${esc(c.n)}</td><td>${c.pan}</td><td>${esc(c.mo)}</td><td>${esc(c.em)}</td><td>${c.pm||12} months</td><td><a href="#" onclick="goClient(${c.id});return false">View more detail</a></td><td>${fd(l)||'-'}</td><td>${l?days(l)+' days ago':'-'}</td><td><span class="chip ${a[1]}">${a[0]}</span></td><td>${c.rk?esc(c.rk.cat)+(c.rk.score?' ('+c.rk.score+'/28)':''):'-'}</td><td>${c.rk?fd(c.rk.date)+'<br><span class="note">valid till '+fd(till(c))+'</span><br>':''}<span class="chip ${k[1]}">${k[0]}</span></td><td><button class="s" onclick="revModal([${c.id}])">Mark reviewed</button> <button class="s" onclick="${c.rk?'viewRisk('+c.id+')':'riskModal('+c.id+')'}">${c.rk?'View risk profile':'Start risk profiling'}</button></td></tr>`}).join('')});
+ $('rt').innerHTML=h||'<tr><td colspan="12" class="note">No clients found.</td></tr>'}
+function delRev(id,i){const c=C.find(x=>x.id==id);c.rv.splice(i,1);drawRev();revModal([id])}
+function goClient(id){const c=C.find(x=>x.id==id);tab(1);$('cq').value=c.pan;drawClients();window.scrollTo(0,0)}
+function revModal(ids){const one=ids.length==1?C.find(x=>x.id==ids[0]):null;
+ openM(`<h3>Portfolio review - ${one?esc(one.n):ids.length+' family members'}</h3><div class="g"><div><label>Review date</label><input type="date" id="rd" value="${today()}"></div></div><br><label>Note (optional)</label><textarea id="rn" rows="3"></textarea><br><button class="p" onclick="saveRev([${ids}])">Save</button> <button class="s" onclick="closeM()">Cancel</button>`+(one&&(one.rv||[]).length?`<h3 style="margin-top:14px">History</h3>`+one.rv.map((r,i)=>({r,i})).sort((a,b)=>b.r.date.localeCompare(a.r.date)).map(({r,i})=>`<div class="note">${fd(r.date)} - ${esc(r.note||'Reviewed')} <a href="#" onclick="delRev(${one.id},${i});return false">remove</a></div>`).join(''):''))}
+function saveRev(ids){const d=$('rd').value,n=$('rn').value.trim();if(!d)return alert('Choose a date.');
+ ids.forEach(i=>{const c=C.find(x=>x.id==i);(c.rv=c.rv||[]).push({date:d,note:n})});closeM();drawRev();toast('Review recorded')}
+const RQ=[['Your age group',['Above 60','46 to 60','31 to 45','Up to 30']],['How long can you stay invested?',['Less than 1 year','1 to 3 years','3 to 7 years','More than 7 years']],['Main purpose of investing',['Protect my money','Regular income','Balanced growth','Maximum growth']],['If your investment falls 20% in a year, you would',['Sell everything','Sell a part','Hold and wait','Invest more']],['Your income is',['Uncertain','Somewhat stable','Stable','Very stable, with other savings']],['Your investing experience',['None','Only FD or insurance','Mutual funds','Mutual funds and shares']],['What matters more to you',['No loss, fixed return','Small ups and downs, slightly better than FD','Higher return, moderate ups and downs','Highest return, can accept big falls']]];
+const CAT=s=>s<=11?'Conservative':s<=15?'Moderately Conservative':s<=19?'Moderate':s<=23?'Moderately Aggressive':'Aggressive';
+const valSel=()=>`<label>Risk profile valid for</label><select id="vm"><option value="6">6 months</option><option value="12" selected>1 year</option><option value="24">2 years</option><option value="36">3 years</option><option value="60">5 years</option></select>`;
+const dataHtml=h=>'data:text/html;charset=utf-8,'+encodeURIComponent(h);
+const riskDoc=(c,s,ans,vm,dt)=>'<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:Calibri,Arial;padding:20px"><h2>Risk Profile - '+esc(c.n)+'</h2><p>PAN: '+c.pan+' | Date: '+fd(dt)+' | Valid for: '+vm+' months</p><table border="1" cellpadding="6" style="border-collapse:collapse">'+RQ.map((q,i)=>'<tr><td>'+(i+1)+'. '+q[0]+'</td><td>'+q[1][ans[i]-1]+'</td></tr>').join('')+'</table><h3>Score: '+s+'/28 - '+CAT(s)+'</h3></body></html>';
+function riskModal(id){const c=C.find(x=>x.id==id);
+ openM(`<h3>Risk profiling - ${esc(c.n)}</h3><p class="note">How will the client fill the risk profile?</p><div class="row"><button class="p" onclick="digitalForm(${id})">💻 Digital (fill here)</button><button class="s" onclick="physicalForm(${id})">🖨 Physical (download, sign, scan)</button></div><br><button class="s" onclick="closeM()">Cancel</button>`)}
+function physicalForm(id){const c=C.find(x=>x.id==id);
+ openM(`<h3>Physical risk profile - ${esc(c.n)}</h3><p><b>Step 1.</b> <button class="s" onclick="dlForm(${id})">⬇ Download form</button> Print it, get it filled and signed.</p><p><b>Step 2.</b> Upload the scanned form and submit.</p><div class="g"><div><label>Risk category (as per form)</label><select id="pc">${['Conservative','Moderately Conservative','Moderate','Moderately Aggressive','Aggressive'].map(x=>`<option>${x}</option>`).join('')}</select></div><div>${valSel()}</div></div><br><label>Scanned form (image or PDF)</label><input type="file" id="pfl" accept="image/*,.pdf"><br><br><button class="p" onclick="savePhys(${id})">Submit risk profile</button> <button class="s" onclick="closeM()">Cancel</button>`)}
+function dlForm(id){const c=C.find(x=>x.id==id);
+ const h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Risk Profile Form</title></head><body style="font-family:Calibri,Arial;padding:24px"><h2>Shah Investments - Risk Profile Form</h2><p>Client: <b>'+esc(c.n)+'</b> &nbsp; PAN: <b>'+c.pan+'</b> &nbsp; Date: ____________</p>'+RQ.map((q,i)=>'<p><b>'+(i+1)+'. '+q[0]+'</b><br>'+q[1].map((o,j)=>'&#9744; '+o+' ('+(j+1)+')').join(' &nbsp; ')+'</p>').join('')+'<p>Total score: ______ / 28 &nbsp; Risk category: ________________</p><p><br>Client signature: ______________________</p></body></html>';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([h],{type:'text/html'}));a.download='Risk_Profile_Form_'+c.n.replace(/ /g,'_')+'.html';a.click()}
+function savePhys(id){const c=C.find(x=>x.id==id),f=$('pfl').files[0];if(!f)return alert('Upload the scanned form first.');
+ const cat=$('pc').value,vm=+$('vm').value,r=new FileReader();
+ r.onload=()=>{const d={id:nid++,c:id,f:0,t:'Risk Profile',name:f.name,mime:f.type,url:r.result,date:today()};D.push(d);c.rk={score:'',cat,date:today(),ans:[],vm,mode:'Physical',doc:d.id};closeM();drawRev();toast('Risk profile saved in client folder')};r.readAsDataURL(f)}
+function viewRisk(id){const c=C.find(x=>x.id==id),d=D.find(x=>x.id==c.rk.doc);
+ if(!d)return alert('Risk profile file not found in the client folder.');
+ show([d],`<button class="p" onclick="riskModal(${id})">Redo risk profiling</button> `)}
+function digitalForm(id){const c=C.find(x=>x.id==id),a=(c.rk&&c.rk.ans)||[];
+ openM(`<h3>Risk profiling - ${esc(c.n)}</h3>`+RQ.map((q,i)=>`<div style="margin-bottom:10px"><label>${i+1}. ${q[0]}</label>`+q[1].map((o,j)=>`<div><label style="font-weight:normal;color:#1d2433;font-size:14px"><input type="radio" name="q${i}" value="${j+1}" ${a[i]==j+1?'checked':''} style="width:auto"> ${o}</label></div>`).join('')+'</div>').join('')+`<div style="max-width:240px;margin-bottom:10px">${valSel()}</div><button class="p" onclick="saveRisk(${id})">Submit risk profile</button> <button class="s" onclick="closeM()">Cancel</button>`)}
+function saveRisk(id){const c=C.find(x=>x.id==id),ans=RQ.map((q,i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);return r?+r.value:0});
+ if(ans.includes(0))return alert('Please answer all 7 questions.');const s=ans.reduce((x,y)=>x+y,0);
+ const vm=+$('vm').value,did=nid++;
+ D.push({id:did,c:id,f:0,t:'Risk Profile',name:`Risk_Profile_${c.n.replace(/ /g,'_')}_${today()}.html`,mime:'text/html',url:dataHtml(riskDoc(c,s,ans,vm,today())),date:today()});
+ c.rk={score:s,cat:CAT(s),date:today(),ans,vm,mode:'Digital',doc:did};closeM();drawRev();toast('Risk profile saved in client folder: '+c.rk.cat)}
+function expR(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([['Group Code','Head','Client','PAN','Last Review','Review Status','Risk Profile','Score','Profiled On','Profile Status'],...C.map(c=>[c.g,c.h,c.n,c.pan,fd(lastRv(c)),rvSt(c)[0],c.rk?c.rk.cat:'',c.rk?c.rk.score:'',c.rk?fd(c.rk.date):'',rkSt(c)[0]])]);
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Review');XLSX.writeFile(wb,'Portfolio_Review_Tracker.xlsx')}
+
+// ---- Clients management
+let A=[],T=[],LD=[],cmv=1,lsf='',convLead=null;
+const STG=['New','Contacted','Meeting fixed','Proposal shared','Won','Lost'];
+const fd=d=>d?String(d).split('-').reverse().join('-'):'';
+const addD=n=>{const d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const who=(k,r)=>k=='c'?C.find(x=>x.id==r):LD.find(x=>x.id==r);
+const lastA=(k,r)=>A.filter(a=>a.k==k&&a.r==r).sort((a,b)=>b.date.localeCompare(a.date))[0];
+const openT=(k,r)=>T.filter(t=>t.k==k&&t.r==r&&!t.done).sort((a,b)=>a.due.localeCompare(b.due));
+const inr=v=>'₹'+(+v||0).toLocaleString('en-IN');
+function cmView(v){cmv=v;$('cm1').style.display=v==1?'block':'none';$('cm2').style.display=v==2?'block':'none';$('v1').className=v==1?'p':'s';$('v2').className=v==2?'p':'s';drawCM()}
+function drawCM(){const rms=[...new Set([...C.map(c=>c.rm),...LD.map(l=>l.rm)].filter(Boolean))].sort(),cur=$('crm').value;
+ $('crm').innerHTML='<option value="">All RMs</option>'+rms.map(r=>`<option ${r==cur?'selected':''}>${esc(r)}</option>`).join('');
+ cmv==1?drawEC():drawLeads()}
+function drawEC(){
+ const rm=$('crm').value,q=$('cmq').value.trim().toLowerCase(),f=$('cf').value,td=today(),mo=td.slice(5,7);
+ const base=C.filter(c=>!rm||c.rm==rm),od=c=>openT('c',c.id).some(t=>t.due<td),bd=c=>c.dob&&c.dob.slice(5)==td.slice(5);
+ $('ck').innerHTML=[['Clients',base.length,''],['Overdue tasks',base.filter(od).length,'t'],['Review due',base.filter(c=>rvSt(c)[1]=='bad').length,'r'],['Risk profile pending',base.filter(c=>rkSt(c)[1]=='bad').length,'k'],['Birthday today',base.filter(bd).length,'b']].map(x=>`<div onclick="$('cf').value='${x[2]}';drawCM()">${x[0]}<b>${x[1]}</b></div>`).join('');
+ const L=base.filter(c=>(!q||[c.g,c.h,c.n,c.pan,c.mo,c.em].join(' ').toLowerCase().includes(q))&&(!f||(f=='t'&&od(c))||(f=='r'&&rvSt(c)[1]=='bad')||(f=='k'&&rkSt(c)[1]=='bad')||(f=='b'&&bd(c))));
+ let h='';[...new Set(L.map(c=>c.g))].forEach(g=>{const m=L.filter(c=>c.g==g);h+=`<tr class="gh"><td colspan="8">📁 ${g} - ${esc(m[0].h)} family</td></tr>`+m.map(c=>{const a=lastA('c',c.id),t=openT('c',c.id)[0],r=rvSt(c),s=rkSt(c);
+  return `<tr><td>${esc(c.n)}${bd(c)?' 🎂':''}</td><td>${esc(c.rm)}</td><td>${esc(c.mo)}</td><td><span class="chip ${r[1]}">${r[0]}</span></td><td><span class="chip ${s[1]}">${c.rk&&s[1]=='ok'?esc(c.rk.cat):s[0]}</span></td><td class="wr">${a?a.type+', '+fd(a.date):'-'}</td><td class="wr">${t?`<span class="${t.due<td?'od':''}">${esc(t.title)} (${fd(t.due)})</span>`:'-'}</td><td style="white-space:nowrap"><button class="s sm" onclick="c360(${c.id})">Open</button> <button class="s sm" title="Log call / meeting" onclick="actForm('c',${c.id})">📞</button> <button class="s sm" title="Add task / reminder" onclick="taskForm('c',${c.id})">📝</button></td></tr>`}).join('')});
+ $('cmt').innerHTML=h||'<tr><td colspan="8" class="note">No clients found.</td></tr>';
+ const R=T.filter(t=>!t.done&&who(t.k,t.r)&&(!rm||who(t.k,t.r).rm==rm)).sort((a,b)=>a.due.localeCompare(b.due));
+ $('crem').innerHTML=R.map(t=>{const w=who(t.k,t.r);return `<div style="border-bottom:1px solid #dfe7f5;padding:6px 0"><label style="font-weight:normal;color:#1d2433;font-size:14px;display:flex;gap:6px"><input type="checkbox" style="width:auto;margin-top:3px" onchange="doneT(${t.id})"><span><b>${esc(t.title)}</b><br><span class="${t.due<td?'od':'note'}">${t.due<td?'Overdue':t.due==td?'Today':'Due'} ${fd(t.due)}</span> <span class="note">· ${t.k=='c'?'Client':'Lead'}: ${esc(w.n)}</span></span></label></div>`}).join('')||'<p class="note">No pending tasks.</p>'}
+function doneT(id){T.find(t=>t.id==id).done=true;drawCM();toast('Task marked done')}
+function actForm(k,r){const w=who(k,r);openM(`<h3>Log call / meeting - ${esc(w.n)}</h3><div class="g"><div><label>Type</label><select id="aty"><option>Call</option><option>Meeting</option><option>WhatsApp</option><option>Email</option></select></div><div><label>Date</label><input type="date" id="adt" value="${today()}"></div></div><br><label>Discussion / note</label><textarea id="ant" rows="3"></textarea><br><label><input type="checkbox" id="afu" style="width:auto"> Add follow-up task</label><div class="g" style="margin-top:6px"><div><label>Follow-up date</label><input type="date" id="afd" value="${addD(7)}"></div></div><br><button class="p" onclick="saveAct('${k}',${r})">Save</button> <button class="s" onclick="closeM()">Cancel</button>`)}
+function saveAct(k,r){const d=$('adt').value;if(!d)return alert('Choose a date.');const ty=$('aty').value,fu=$('afu').checked&&$('afd').value;
+ A.push({id:nid++,k,r,type:ty,date:d,note:$('ant').value.trim()});
+ if(fu)T.push({id:nid++,k,r,title:'Follow up after '+ty.toLowerCase(),due:fu,done:false});
+ if(k=='l'){const l=who(k,r);if(l.stage=='New')l.stage='Contacted';if(fu)l.fu=fu}
+ closeM();drawCM();toast('Saved')}
+function taskForm(k,r){const w=who(k,r);openM(`<h3>Task / reminder - ${esc(w.n)}</h3><div class="g"><div style="grid-column:1/-1"><label>Task</label><input id="tti" placeholder="e.g. Collect KYC, SIP renewal, birthday wish"></div><div><label>Due date</label><input type="date" id="tdu" value="${addD(1)}"></div></div><br><button class="p" onclick="saveTask('${k}',${r})">Save</button> <button class="s" onclick="closeM()">Cancel</button>`)}
+function saveTask(k,r){const t=$('tti').value.trim(),d=$('tdu').value;if(!t||!d)return alert('Enter task and due date.');T.push({id:nid++,k,r,title:t,due:d,done:false});closeM();drawCM();toast('Task added')}
+function c360(id){const c=C.find(x=>x.id==id),r=rvSt(c),s=rkSt(c),acts=A.filter(a=>a.k=='c'&&a.r==id).sort((a,b)=>b.date.localeCompare(a.date)),ts=T.filter(t=>t.k=='c'&&t.r==id).sort((a,b)=>a.done-b.done||a.due.localeCompare(b.due));
+ openM(`<h3>${esc(c.n)} <span class="note">${c.g} - ${esc(c.h)} family</span></h3>
+ <div class="g"><div><label>PAN</label>${c.pan}</div><div><label>Mobile</label>${esc(c.mo)}</div><div><label>Email</label>${esc(c.em)}</div><div><label>RM</label>${esc(c.rm)}</div><div><label>DOB / Inc. date</label>${fd(c.dob)||'-'}</div><div><label>Status</label>${c.rs}</div></div>
+ <h3 style="margin-top:14px">Review and risk profile</h3>
+ <div>Last review: <b>${fd(lastRv(c))||'-'}</b> <span class="chip ${r[1]}">${r[0]}</span> &nbsp; Risk profile: <b>${c.rk?esc(c.rk.cat):'-'}</b> <span class="chip ${s[1]}">${s[0]}</span></div>
+ <div class="row" style="margin-top:8px"><button class="s" onclick="revModal([${id}])">Mark reviewed</button><button class="s" onclick="${c.rk?'viewRisk':'riskModal'}(${id})">${c.rk?'View risk profile':'Start risk profiling'}</button><button class="s" onclick="actForm('c',${id})">+ Call/Meeting</button><button class="s" onclick="taskForm('c',${id})">+ Task</button></div>
+ <h3 style="margin-top:14px">Tasks and reminders</h3>${ts.map(t=>`<div class="note" style="${t.done?'text-decoration:line-through':''}">${t.done?'✔':'⬜'} ${esc(t.title)} - ${fd(t.due)} ${t.done?'':`<a href="#" onclick="doneT(${t.id});c360(${id});return false">mark done</a>`}</div>`).join('')||'<p class="note">No tasks.</p>'}
+ <h3 style="margin-top:14px">Calls and meetings</h3>${acts.map(a=>`<div class="note"><b>${fd(a.date)} · ${a.type}</b> - ${esc(a.note)}</div>`).join('')||'<p class="note">No calls or meetings logged.</p>'}
+ <br><button class="s" onclick="closeM()">Close</button>`)}
+function drawLeads(){
+ const rm=$('crm').value,q=$('cmq').value.trim().toLowerCase(),td=today(),base=LD.filter(l=>!rm||l.rm==rm),isOpen=l=>!['Won','Lost'].includes(l.stage),open=base.filter(isOpen);
+ $('lk').innerHTML=[['Total leads',base.length],['Open leads',open.length],['Follow-up due',open.filter(l=>l.fu&&l.fu<=td).length],['Won',base.filter(l=>l.stage=='Won').length],['Expected amount (open)',inr(open.reduce((s,l)=>s+(+l.amt||0),0))]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
+ $('lst').innerHTML=['',...STG].map(s=>`<button class="${lsf==s?'p':'s'}" onclick="lsf='${s}';drawLeads()">${s||'All'} (${s?base.filter(l=>l.stage==s).length:base.length})</button>`).join('');
+ const L=base.filter(l=>(!lsf||l.stage==lsf)&&(!q||[l.n,l.mo,l.em,l.src,l.int,l.note].join(' ').toLowerCase().includes(q)));
+ $('lt').innerHTML=L.map(l=>{const a=lastA('l',l.id);return `<tr><td>${esc(l.n)}</td><td>${esc(l.mo)}</td><td>${esc(l.src)}</td><td>${esc(l.int)}</td><td>${l.amt?inr(l.amt):'-'}</td><td>${esc(l.rm)}</td><td><select style="width:auto;background:#fff" onchange="setStage(${l.id},this.value)">${STG.map(s=>`<option ${s==l.stage?'selected':''}>${s}</option>`).join('')}</select></td><td><span class="${l.fu&&l.fu<td&&isOpen(l)?'od':''}">${fd(l.fu)||'-'}</span></td><td>${a?a.type+', '+fd(a.date):'-'}</td><td><button class="s" onclick="actForm('l',${l.id})">+ Call/Meeting</button> <button class="s" onclick="taskForm('l',${l.id})">+ Task</button> <button class="s" onclick="leadForm(${l.id})">Edit</button> ${l.cid?'<span class="chip ok">Converted</span>':`<button class="p" onclick="convert(${l.id})">Convert to client</button>`} <button class="s d" onclick="delLead(${l.id})">Delete</button></td></tr>`}).join('')||'<tr><td colspan="10" class="note">No leads found.</td></tr>'}
+function leadForm(id){const l=id?LD.find(x=>x.id==id):{n:'',mo:'',em:'',src:'Referral',int:'SIP',amt:'',rm:'',stage:'New',fu:addD(3),note:''};
+ const f=(lb,i,v,x='')=>`<div><label>${lb}</label><input id="${i}" value="${esc(v)}" ${x}></div>`,sl=(lb,i,o,v)=>`<div><label>${lb}</label><select id="${i}">${o.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('')}</select></div>`;
+ openM(`<h3>${id?'Edit lead':'Add lead'}</h3><div class="g">`+f('Name','ln',l.n)+f('Mobile','lm',l.mo,'maxlength="10"')+f('Email','le',l.em)+sl('Source','ls',['Referral','Walk-in','Website','Social media','Seminar','Cold call','Other'],l.src)+sl('Interested in','li',['SIP','Lumpsum','SWP','Insurance','Tax saving','Retirement','Child education','Other'],l.int)+f('Expected amount (₹)','la',l.amt,'type="number" min="0"')+f('RM','lr',l.rm)+sl('Stage','lg',STG,l.stage)+f('Next follow-up','lf',l.fu,'type="date"')+`</div><br><label>Notes</label><textarea id="lno" rows="3">${esc(l.note)}</textarea><br><button class="p" onclick="saveLead(${id||0})">${id?'Update':'Save'} lead</button> <button class="s" onclick="closeM()">Cancel</button>`)}
+function saveLead(id){const o={n:$('ln').value.trim(),mo:$('lm').value.trim(),em:$('le').value.trim(),src:$('ls').value,int:$('li').value,amt:$('la').value,rm:$('lr').value.trim(),stage:$('lg').value,fu:$('lf').value,note:$('lno').value.trim()};
+ if(!o.n||!o.mo)return alert('Name and mobile are required.');
+ if(id)Object.assign(LD.find(x=>x.id==id),o);else LD.push({id:nid++,created:today(),...o});closeM();drawCM();toast(id?'Lead updated':'Lead added')}
+function setStage(id,s){LD.find(x=>x.id==id).stage=s;drawCM()}
+function delLead(id){if(!confirm('Delete this lead?'))return;LD=LD.filter(x=>x.id!=id);A=A.filter(a=>!(a.k=='l'&&a.r==id));T=T.filter(t=>!(t.k=='l'&&t.r==id));drawCM()}
+function convert(id){const l=LD.find(x=>x.id==id);clientForm(0,{n:l.n,mo:l.mo,em:l.em,rm:l.rm});convLead=id}
+function expL(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([['Name','Mobile','Email','Source','Interested in','Expected amount','RM','Stage','Next follow-up','Created','Notes'],...LD.map(l=>[l.n,l.mo,l.em,l.src,l.int,l.amt,l.rm,l.stage,fd(l.fu),fd(l.created),l.note])]);
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Leads');XLSX.writeFile(wb,'Leads_and_Prospects.xlsx')}
+
+// ---- Change of Broker
+let CB=[],afterOnb=null,cbRows=[];
+const arnN=v=>{v=String(v).trim().toUpperCase().replace(/\s/g,'');const m=v.match(/^(?:ARN-?)?(\d{1,7})$/);return m?'ARN-'+m[1]:''};
+function drawCOB(){
+ const q=$('cbq').value.trim().toLowerCase(),mo=$('cbm').value,ms=[...new Set(CB.map(b=>b.dt.slice(0,7)))].sort().reverse();
+ $('cbm').innerHTML='<option value="">All months</option>'+ms.map(m=>`<option value="${m}" ${m==mo?'selected':''}>${new Date(m+'-01T00:00').toLocaleString('en-IN',{month:'short',year:'numeric'})}</option>`).join('');
+ const L=CB.filter(b=>{const c=C.find(x=>x.id==b.c);return c&&(!mo||b.dt.startsWith(mo))&&(!q||[c.n,c.pan,c.g,c.h,c.rm,b.sch,b.fo,b.arn].join(' ').toLowerCase().includes(q))}).sort((a,b)=>b.dt.localeCompare(a.dt)||b.id-a.id);
+ $('cbk').innerHTML=[['Entries',L.length],['Clients',new Set(L.map(b=>b.c)).size],['Amount moved to us',inr(L.reduce((s,b)=>s+(+b.amt||0),0))]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
+ $('cbt').innerHTML=L.map(b=>{const c=C.find(x=>x.id==b.c);return `<tr><td>${fd(b.dt)}</td><td>${esc(c.n)}<br><span class="note">${c.pan}</span></td><td>${c.g} - ${esc(c.h)}</td><td class="wr" style="min-width:220px">${esc(b.sch)}</td><td>${esc(b.fo)}</td><td>${inr(b.amt)}</td><td>${esc(b.arn)}</td><td>${esc(c.rm)}</td><td style="white-space:nowrap"><button class="s sm" onclick="cobEdit(${b.id})">Edit</button> <button class="s sm d" onclick="cobDel(${b.id})">Delete</button></td></tr>`}).join('')||'<tr><td colspan="9" class="note">No entries yet. Click + New COB entry.</td></tr>';
+}
+function cobStart(){openM(`<h3>New change of broker entry</h3><p class="note">Is this an existing client or a new client?</p><div class="row"><button class="p" onclick="cobPick()">👥 Existing client</button><button class="s" onclick="cobNew()">➕ New client (onboard first)</button></div><br><button class="s" onclick="closeM()">Cancel</button>`)}
+function cobPick(){openM(`<h3>Select existing client</h3><input id="cps" class="w" placeholder="Search name, PAN or group..." oninput="cobOpts()" autocomplete="off"><br><br><select id="cpc" size="8" style="background:#fff;height:auto" ondblclick="cobGo()"></select><br><br><button class="p" onclick="cobGo()">Next</button> <button class="s" onclick="cobStart()">Back</button>`);cobOpts();$('cps').focus()}
+function cobOpts(){const q=$('cps').value.trim().toLowerCase(),L=C.filter(c=>!q||[c.n,c.pan,c.g,c.h].join(' ').toLowerCase().includes(q));$('cpc').innerHTML=L.map((c,i)=>`<option value="${c.id}" ${i==0?'selected':''}>${esc(c.n)} (${c.pan}) - ${c.g} ${esc(c.h)}</option>`).join('')||'<option disabled>No client found</option>'}
+function cobGo(){const v=+$('cpc').value;if(!v)return alert('Select a client.');cobForm(v)}
+function cobNew(){clientForm(0,{});afterOnb=id=>{toast('Client onboarded. Now enter the scheme details.');cobForm(id)}}
+function cobForm(cid){const c=C.find(x=>x.id==cid);cbRows=[{sch:'',fo:'',amt:'',arn:'',dt:today()}];
+ openM(`<h3>Change of broker - ${esc(c.n)}</h3><p class="note">${c.pan} · ${c.g} - ${esc(c.h)} · RM: ${esc(c.rm)||'-'}</p><div id="cbr"></div><button class="s" onclick="cobSync();cbRows.push({...cbRows[cbRows.length-1],sch:'',fo:'',amt:''});cobRowsDraw()">+ Add another scheme</button><br><br><button class="p" onclick="cobSave(${cid})">Save</button> <button class="s" onclick="closeM()">Cancel</button>`);cobRowsDraw()}
+function cobRowsDraw(){$('cbr').innerHTML=cbRows.map((r,i)=>`<div class="card" style="padding:10px;margin-bottom:10px"><div class="row" style="justify-content:space-between;align-items:center"><b>Scheme ${i+1}</b>${cbRows.length>1?`<button class="s sm d" onclick="cobSync();cbRows.splice(${i},1);cobRowsDraw()">Remove</button>`:''}</div><div class="g" style="margin-top:6px"><div style="grid-column:1/-1"><label>Scheme name</label><input class="cb-sch" value="${esc(r.sch)}"></div><div><label>Folio number</label><input class="cb-fo" value="${esc(r.fo)}"></div><div><label>Amount (₹)</label><input class="cb-amt" type="number" min="0" value="${esc(r.amt)}"></div><div><label>ARN number (previous broker)</label><input class="cb-arn" value="${esc(r.arn)}" placeholder="ARN-12345"></div><div><label>COB date</label><input class="cb-dt" type="date" value="${r.dt}"></div></div></div>`).join('')}
+function cobSync(){const g=k=>[...document.querySelectorAll('.cb-'+k)].map(x=>x.value.trim());const s=g('sch'),f=g('fo'),a=g('amt'),n=g('arn'),d=g('dt');cbRows=s.map((x,i)=>({sch:x,fo:f[i],amt:a[i],arn:n[i],dt:d[i]}))}
+function cobCheck(r,n){if(!r.sch)return n+': scheme name is required.';if(!r.fo)return n+': folio number is required.';if(!(+r.amt>0))return n+': enter the amount.';if(!arnN(r.arn))return n+': ARN number looks wrong. Example: ARN-12345';if(!r.dt)return n+': choose the COB date.';return ''}
+function cobSave(cid){cobSync();for(let i=0;i<cbRows.length;i++){const e=cobCheck(cbRows[i],'Scheme '+(i+1));if(e)return alert(e)}
+ const dup=cbRows.find(r=>CB.some(b=>b.c==cid&&b.fo.toLowerCase()==r.fo.toLowerCase()&&b.sch.toLowerCase()==r.sch.toLowerCase()));if(dup&&!confirm(`Folio ${dup.fo} for this scheme is already entered for this client. Save anyway?`))return;
+ cbRows.forEach(r=>CB.push({id:nid++,c:cid,sch:r.sch,fo:r.fo,amt:+r.amt,arn:arnN(r.arn),dt:r.dt}));
+ A.push({id:nid++,k:'c',r:cid,type:'Change of broker',date:today(),note:cbRows.map(r=>r.sch+' (folio '+r.fo+') '+inr(r.amt)+' from '+arnN(r.arn)).join('; ')});
+ const n=cbRows.length;cbRows=[];closeM();tab(6);toast(n+' COB entr'+(n>1?'ies':'y')+' saved')}
+function cobEdit(id){const b=CB.find(x=>x.id==id),c=C.find(x=>x.id==b.c);cbRows=[{...b}];
+ openM(`<h3>Edit COB entry - ${esc(c.n)}</h3><div id="cbr"></div><button class="p" onclick="cobUpd(${id})">Update</button> <button class="s" onclick="closeM()">Cancel</button>`);cobRowsDraw()}
+function cobUpd(id){cobSync();const r=cbRows[0],e=cobCheck(r,'Entry');if(e)return alert(e);Object.assign(CB.find(x=>x.id==id),{sch:r.sch,fo:r.fo,amt:+r.amt,arn:arnN(r.arn),dt:r.dt});closeM();drawCOB();toast('Entry updated')}
+function cobDel(id){if(!confirm('Delete this COB entry?'))return;CB=CB.filter(x=>x.id!=id);drawCOB();toast('Entry deleted')}
+function expCOB(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([['COB Date','Client','PAN','Group Code','Head','Scheme','Folio','Amount','ARN (previous broker)','RM'],...CB.map(b=>{const c=C.find(x=>x.id==b.c)||{};return [fd(b.dt),c.n,c.pan,c.g,c.h,b.sch,b.fo,b.amt,b.arn,c.rm]})]);
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Change of Broker');XLSX.writeFile(wb,'Change_of_Broker.xlsx')}
+
+// ---- Research & Advisory
+let RC=[],rtab=1,raM='',raP='',raB='',raC=1,raAmt=100000;
+const PROF=['Conservative','Moderately Conservative','Moderate','Moderately Aggressive','Aggressive'];
+const BK={Equity:['Large Cap','Flexi Cap','Large & Mid Cap','Mid Cap','Small Cap','ELSS','Index'],Hybrid:['Balanced Advantage','Aggressive Hybrid','Multi Asset','Equity Savings'],Debt:['Liquid','Short Duration','Corporate Bond','Gilt','Dynamic Bond']};
+const bkOf=c=>Object.keys(BK).find(b=>BK[b].includes(c)),ALLC=Object.values(BK).flat();
+let CR=[{n:'Consistent returns',w:25,d:'Beats its benchmark in most 3-year rolling periods'},{n:'Return for the risk taken',w:20,d:'Good return compared to how much it moves up and down'},{n:'Fall protection',w:15,d:'Falls less than the market in bad months'},{n:'Fund manager record',w:10,d:'Experience and past record of the fund manager'},{n:'Expense ratio',w:10,d:'Lower cost than similar funds'},{n:'Fund size',w:10,d:'Not too small, not too big for its category'},{n:'Portfolio quality',w:10,d:'Quality of stocks or bonds held'}];
+let AL={Conservative:[20,30,50,'Large cap and index only'],'Moderately Conservative':[35,30,35,'Large and flexi cap'],Moderate:[50,25,25,'Flexi, large and some mid cap'],'Moderately Aggressive':[65,20,15,'Add mid and small cap'],Aggressive:[80,10,10,'Mid and small cap allowed']};
+const fm=m=>new Date(m+'-01T00:00').toLocaleString('en-IN',{month:'short',year:'numeric'});
+const nextM=m=>{const d=new Date(m+'-01T00:00');d.setMonth(d.getMonth()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const CALLC={Add:'ok',Continue:'ok',Hold:'',Exit:'bad'};
+function drawRA(){$('rtabs').innerHTML=['Monthly Calls','Selection Criteria','Fund Allocation','Scheme Selection'].map((t,i)=>`<button class="${rtab==i+1?'p':'s'}" onclick="rtab=${i+1};drawRA()">${t}</button>`).join('');[raCalls,raCrit,raAlloc,raSel][rtab-1]()}
+function raCalls(){const ms=[...new Set([today().slice(0,7),...RC.map(c=>c.m)])].sort().reverse();if(!ms.includes(raM))raM=ms.find(m=>RC.some(c=>c.m==m))||ms[0];
+ const L=RC.filter(c=>c.m==raM&&(!raP||c.rp.includes(raP))&&(!raB||bkOf(c.cat)==raB)),opt=(a,v,all)=>`<option value="">${all}</option>`+a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
+ const cats=[...new Set(L.map(c=>c.cat))].sort((a,b)=>ALLC.indexOf(a)-ALLC.indexOf(b));
+ $('ra').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><div class="row"><div style="width:150px"><label>Month</label><select onchange="raM=this.value;drawRA()" style="background:#fff">${ms.map(m=>`<option value="${m}" ${m==raM?'selected':''}>${fm(m)}</option>`).join('')}</select></div><div style="width:210px"><label>Risk profile</label><select onchange="raP=this.value;drawRA()" style="background:#fff">${opt(PROF,raP,'All profiles')}</select></div><div style="width:140px"><label>Asset class</label><select onchange="raB=this.value;drawRA()" style="background:#fff">${opt(Object.keys(BK),raB,'All')}</select></div></div><div class="row"><button class="p" onclick="callForm()">+ Publish call</button><button class="s" onclick="carry()">Carry forward to ${fm(nextM(raM))}</button><button class="s" onclick="expRC()">⬇ Export</button></div></div></div>
+ <div class="card"><div class="tw"><table><thead><tr><th>Scheme</th><th>Call</th><th>Suitable for</th><th>Reason</th><th>By</th><th></th></tr></thead><tbody>`+(cats.map(ct=>`<tr class="gh"><td colspan="6">${bkOf(ct)} - ${ct}</td></tr>`+L.filter(c=>c.cat==ct).map(c=>`<tr><td>${esc(c.sch)}</td><td><span class="chip ${CALLC[c.call]}">${c.call}</span></td><td class="a">${c.rp.map(p=>`<span class="chip">${p}</span>`).join('')}</td><td class="wr">${esc(c.why)}</td><td>${esc(c.by)}<br><span class="note">${fd(c.dt)}</span></td><td style="white-space:nowrap"><button class="s sm" onclick="callForm(${c.id})">Edit</button> <button class="s sm d" onclick="delCall(${c.id})">Delete</button></td></tr>`).join('')).join('')||`<tr><td colspan="6" class="note">No calls for ${fm(raM)} yet. Click + Publish call or carry forward.</td></tr>`)+`</tbody></table></div><p class="note">Add = add to shortlist · Continue = keep in shortlist · Hold = no fresh money · Exit = remove from shortlist</p></div>`}
+function callForm(id){const c=id?RC.find(x=>x.id==id):{m:raM||today().slice(0,7),cat:'Flexi Cap',sch:'',call:'Add',rp:[],why:'',by:''};
+ openM(`<h3>${id?'Edit call':'Publish monthly call'}</h3><div class="g"><div><label>Month</label><input type="month" id="clm" value="${c.m}"></div><div><label>Category</label><select id="clc">${Object.keys(BK).map(b=>`<optgroup label="${b}">${BK[b].map(x=>`<option ${x==c.cat?'selected':''}>${x}</option>`).join('')}</optgroup>`).join('')}</select></div><div style="grid-column:1/-1"><label>Scheme name (full name)</label><input id="cls" value="${esc(c.sch)}"></div><div><label>Call</label><select id="clk">${['Add','Continue','Hold','Exit'].map(x=>`<option ${x==c.call?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Published by</label><input id="clb" value="${esc(c.by)}"></div></div><br><label>Suitable for risk profiles</label><div>${PROF.map(p=>`<label style="font-weight:normal;color:#1d2433;font-size:14px;display:inline-block;margin-right:12px"><input type="checkbox" class="crp" value="${p}" ${c.rp.includes(p)?'checked':''} style="width:auto"> ${p}</label>`).join('')}</div><br><label>Reason / research note</label><textarea id="clw" rows="3">${esc(c.why)}</textarea><br><button class="p" onclick="saveCall(${id||0})">${id?'Update':'Publish'}</button> <button class="s" onclick="closeM()">Cancel</button>`)}
+function saveCall(id){const o={m:$('clm').value,cat:$('clc').value,sch:$('cls').value.trim(),call:$('clk').value,by:$('clb').value.trim(),rp:[...document.querySelectorAll('.crp:checked')].map(x=>x.value),why:$('clw').value.trim(),dt:today()};
+ if(!o.m||!o.sch)return alert('Month and scheme name are required.');if(!o.rp.length)return alert('Select at least one risk profile.');
+ if(id)Object.assign(RC.find(x=>x.id==id),o);else RC.push({id:nid++,...o});raM=o.m;closeM();drawRA();toast(id?'Call updated':'Call published')}
+function delCall(id){if(!confirm('Delete this call?'))return;RC=RC.filter(x=>x.id!=id);drawRA()}
+function carry(){const n=nextM(raM),src=RC.filter(c=>c.m==raM&&c.call!='Exit');if(!src.length)return alert('No calls to carry forward.');
+ if(RC.some(c=>c.m==n)&&!confirm(`${fm(n)} already has calls. Add these too?`))return;
+ src.forEach(c=>RC.push({...c,rp:[...c.rp],id:nid++,m:n,call:c.call=='Add'?'Continue':c.call,dt:today()}));raM=n;drawRA();toast(src.length+' calls carried forward')}
+function expRC(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([['Month','Asset class','Category','Scheme','Call','Suitable for','Reason','Published by','Date'],...RC.map(c=>[fm(c.m),bkOf(c.cat),c.cat,c.sch,c.call,c.rp.join(', '),c.why,c.by,fd(c.dt)])]);
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Monthly Calls');XLSX.writeFile(wb,'Monthly_Calls.xlsx')}
+function raCrit(){const tot=CR.reduce((s,c)=>s+(+c.w||0),0);
+ $('ra').innerHTML=`<div class="card"><h3>Scheme selection process</h3><ol style="margin:0;padding-left:20px;line-height:1.8"><li>Check the client has a valid risk profile and the portfolio review is up to date.</li><li>Split the amount into Equity, Hybrid and Debt as per the Fund Allocation table for that risk profile.</li><li>Pick schemes only from this month's calls marked Add or Continue for that risk profile.</li><li>Shortlisted schemes are checked by the research team on the criteria below.</li><li>Save the selection to the client folder and take client consent before the transaction.</li></ol></div>
+ <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Fund selection criteria</h3><span class="chip ${tot==100?'ok':'bad'}">Total weight: ${tot}%</span></div><br><div class="tw"><table><thead><tr><th>Criteria</th><th>Weight %</th><th>What we check</th><th></th></tr></thead><tbody>${CR.map((c,i)=>`<tr><td style="min-width:180px"><input value="${esc(c.n)}" onchange="CR[${i}].n=this.value"></td><td style="width:100px"><input type="number" min="0" max="100" value="${c.w}" onchange="CR[${i}].w=+this.value;drawRA()"></td><td style="min-width:280px;white-space:normal"><input value="${esc(c.d)}" onchange="CR[${i}].d=this.value"></td><td><button class="s sm d" onclick="CR.splice(${i},1);drawRA()">Remove</button></td></tr>`).join('')}</tbody></table></div><br><button class="s" onclick="CR.push({n:'New criteria',w:0,d:''});drawRA()">+ Add criteria</button> <span class="note">Weights should total 100%.</span></div>`}
+function raAlloc(){$('ra').innerHTML=`<div class="card"><h3>Fund allocation by risk profile</h3><div class="tw"><table><thead><tr><th>Risk profile</th><th>Equity %</th><th>Hybrid %</th><th>Debt %</th><th>Total</th><th>Equity guidance</th></tr></thead><tbody>${PROF.map(p=>{const a=AL[p],t=a[0]+a[1]+a[2];return `<tr><td><b>${p}</b></td>${[0,1,2].map(i=>`<td style="width:95px"><input type="number" min="0" max="100" value="${a[i]}" onchange="AL['${p}'][${i}]=+this.value;drawRA()"></td>`).join('')}<td><span class="chip ${t==100?'ok':'bad'}">${t}%</span></td><td style="min-width:220px"><input value="${esc(a[3])}" onchange="AL['${p}'][3]=this.value"></td></tr>`}).join('')}</tbody></table></div><p class="note">Yellow cells can be edited. Each row should total 100%.</p></div>`}
+function raSel(){const c=C.find(x=>x.id==raC),m=[...new Set(RC.map(x=>x.m))].sort().pop();
+ let h=`<div class="card"><div class="row"><div style="width:280px"><label>Client</label><select onchange="raC=+this.value;drawRA()" style="background:#fff"><option value="0">Select client</option>${C.map(x=>`<option value="${x.id}" ${x.id==raC?'selected':''}>${esc(x.n)} (${x.pan})</option>`).join('')}</select></div><div style="width:180px"><label>Amount (₹)</label><input type="number" min="0" value="${raAmt}" onchange="raAmt=+this.value;drawRA()"></div></div></div>`;
+ if(!c){$('ra').innerHTML=h+'<p class="note">Select a client to start.</p>';return}
+ const s=rkSt(c),r=rvSt(c);
+ h+=`<div class="card">Risk profile: <b>${c.rk?esc(c.rk.cat):'-'}</b> <span class="chip ${s[1]}">${s[0]}</span> &nbsp; Review: <span class="chip ${r[1]}">${r[0]}</span>${m?` &nbsp; Calls used: <b>${fm(m)}</b>`:''}</div>`;
+ if(s[1]!='ok'){$('ra').innerHTML=h+`<div class="card"><p class="od">Risk profile is ${s[0].toLowerCase()}. Complete risk profiling before selecting schemes.</p><button class="p" onclick="riskModal(${c.id})">Start risk profiling</button></div>`;return}
+ const a=AL[c.rk.cat];
+ h+=`<div class="card"><h3>Allocation for ${esc(c.rk.cat)}</h3>`+Object.keys(BK).map((b,i)=>{const amt=Math.round(raAmt*a[i]/100),L=RC.filter(x=>x.m==m&&bkOf(x.cat)==b&&['Add','Continue'].includes(x.call)&&x.rp.includes(c.rk.cat));
+  return `<div style="margin:10px 0"><b>${b}: ${a[i]}% = ${inr(amt)}</b>${a[i]&&!L.length?' <span class="od">No calls for this profile this month</span>':''}${L.map(x=>`<div><label style="font-weight:normal;color:#1d2433;font-size:14px"><input type="checkbox" class="sx" data-b="${b}" data-id="${x.id}" style="width:auto" onchange="selSum()"> ${esc(x.sch)} <span class="note">(${x.cat})</span></label></div>`).join('')}</div>`}).join('')+`<div id="ssum"></div></div>`;
+ $('ra').innerHTML=h;selSum()}
+function selPicks(){const c=C.find(x=>x.id==raC),a=AL[c.rk.cat],P=[];Object.keys(BK).forEach((b,i)=>{const ch=[...document.querySelectorAll(`.sx[data-b="${b}"]:checked`)];ch.forEach(x=>P.push({b,sch:RC.find(r=>r.id==+x.dataset.id).sch,amt:Math.round(raAmt*a[i]/100/ch.length)}))});return P}
+function selSum(){const P=selPicks();$('ssum').innerHTML=P.length?`<h3 style="margin-top:14px">Selected schemes</h3><div class="tw"><table><thead><tr><th>Asset class</th><th>Scheme</th><th>Amount</th></tr></thead><tbody>${P.map(p=>`<tr><td>${p.b}</td><td>${esc(p.sch)}</td><td>${inr(p.amt)}</td></tr>`).join('')}<tr class="gh"><td colspan="2">Total</td><td>${inr(P.reduce((s,p)=>s+p.amt,0))}</td></tr></tbody></table></div><br><button class="p" onclick="saveSel()">Save selection to client folder</button>`:'<p class="note">Tick schemes above. The amount of each asset class is split equally between the ticked schemes.</p>'}
+function saveSel(){const c=C.find(x=>x.id==raC),P=selPicks(),t=today();
+ const h='<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:Calibri,Arial;padding:20px"><h2>Scheme Selection - '+esc(c.n)+'</h2><p>PAN: '+c.pan+' | Risk profile: '+esc(c.rk.cat)+' | Date: '+fd(t)+' | RM: '+esc(c.rm)+'</p><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Asset class</th><th>Scheme</th><th>Amount</th></tr>'+P.map(p=>'<tr><td>'+p.b+'</td><td>'+esc(p.sch)+'</td><td>'+inr(p.amt)+'</td></tr>').join('')+'</table><p style="font-size:12px;color:#555">Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Past performance may or may not be sustained in future.</p></body></html>';
+ D.push({id:nid++,c:c.id,f:0,t:'Scheme Selection',name:`Scheme_Selection_${c.n.replace(/ /g,'_')}_${t}.html`,mime:'text/html',url:dataHtml(h),date:t});
+ A.push({id:nid++,k:'c',r:c.id,type:'Scheme selection',date:t,note:P.map(p=>p.sch+' '+inr(p.amt)).join('; ')});
+ toast('Selection saved in client folder and logged in Clients Management')}
+
+// demo data
+[['G101','Rajesh Mehta','Rajesh Mehta','ABCPM1234A','Sameera','9820000001','rajesh@example.com','Resident',[['Home','12 Hill Road, Thane'],['Business','Shop 4, Market Lane, Mumbai']]],
+ ['G101','Rajesh Mehta','Sunita Mehta','ABCPM5678B','Sameera','9820000002','sunita@example.com','Resident',[['Home','12 Hill Road, Thane']]],
+ ['G102','Anil Shah','Anil Shah','AAAPS4321C','Akash','9820000003','anil@example.com','NRI',[['Home','5 Lake View, Mumbai'],['Foreign','22 Orchard St, Singapore']]]
+].forEach(r=>{const c={id:nid++,g:r[0],h:r[1],n:r[2],pan:r[3],rm:r[4],mo:r[5],em:r[6],rs:r[7],ad:r[8].map(a=>({t:a[0],a:a[1]}))};C.push(c);seed(c,'PAN','2026-11-01');if(c.id!=2)seed(c,'Aadhaar','2026-11-03')});
+F.push({id:nid++,c:1,n:'KYC'});seed(C[0],'Other','2026-11-10');D[D.length-1].f=F[0].id;
+C[0].rv=[{date:'2026-03-10',note:'Yearly review done'}];const rd={id:nid++,c:1,f:0,t:'Risk Profile',name:'Risk_Profile_Rajesh_Mehta_2026-03-10.html',mime:'text/html',url:dataHtml(riskDoc(C[0],18,[3,3,3,3,2,2,2],12,'2026-03-10')),date:'2026-03-10'};D.push(rd);C[0].rk={score:18,cat:'Moderate',date:'2026-03-10',ans:[3,3,3,3,2,2,2],vm:12,mode:'Digital',doc:rd.id};C[2].rv=[{date:'2026-10-15',note:''}];
+C[0].dob='1975-11-08';C[1].dob='1979-'+today().slice(5);C[2].dob='1982-07-30';
+A.push({id:nid++,k:'c',r:1,type:'Call',date:'2026-11-05',note:'Discussed SIP top-up'},{id:nid++,k:'c',r:3,type:'Meeting',date:'2026-10-15',note:'Yearly review meeting'});
+T.push({id:nid++,k:'c',r:1,title:'Share SIP top-up form',due:'2026-11-18',done:false},{id:nid++,k:'c',r:3,title:'Collect FATCA form',due:addD(3),done:false});
+LD.push({id:nid++,n:'Priya Desai',mo:'9811111111',em:'priya@example.com',src:'Referral',int:'SIP',amt:'10000',rm:'Sameera',stage:'Contacted',fu:'2026-11-20',note:'Wants monthly SIP',created:'2026-11-02'},
+ {id:nid++,n:'Vikram Rao',mo:'9822222222',em:'vikram@example.com',src:'Seminar',int:'Lumpsum',amt:'500000',rm:'Akash',stage:'Meeting fixed',fu:addD(2),note:'',created:'2026-11-10'},
+ {id:nid++,n:'Neha Kulkarni',mo:'9833333333',em:'neha@example.com',src:'Website',int:'Tax saving',amt:'150000',rm:'Sameera',stage:'New',fu:addD(5),note:'',created:'2026-11-19'});
+LD.forEach(l=>{if(l.n=='Priya Desai')A.push({id:nid++,k:'l',r:l.id,type:'Call',date:'2026-11-06',note:'Intro call done'})});
+['2026-10','2026-11'].forEach(m=>[['Large Cap','Sample Bluechip Fund - Direct Plan - Growth','Continue',[0,1,2,3],'Steady record and low cost'],['Flexi Cap','Sample Flexi Cap Fund - Direct Plan - Growth',m=='2026-11'?'Add':'Continue',[1,2,3,4],'Consistent returns against benchmark'],['Mid Cap','Sample Midcap Opportunities Fund - Direct Plan - Growth','Add',[3,4],'Good fall protection for a mid cap fund'],['Small Cap','Sample Smallcap Fund - Direct Plan - Growth','Hold',[4],'Valuations high, no fresh money for now'],['Index','Sample Nifty 50 Index Fund - Direct Plan - Growth','Continue',[0,1,2,3,4],'Low cost core holding'],['Balanced Advantage','Sample Balanced Advantage Fund - Direct Plan - Growth','Add',[0,1,2,3],'Adjusts equity share with market levels'],['Multi Asset','Sample Multi Asset Allocation Fund - Direct Plan - Growth','Continue',[2,3,4],'Spread across equity, debt and gold'],['Liquid','Sample Liquid Fund - Direct Plan - Growth','Continue',[0,1,2,3,4],'For parking short term money'],['Short Duration','Sample Short Duration Fund - Direct Plan - Growth','Continue',[0,1,2,3],'Good quality bonds, low ups and downs'],['Corporate Bond','Sample Corporate Bond Fund - Direct Plan - Growth','Add',[0,1,2],'High rated bonds only']].forEach(x=>RC.push({id:nid++,m,cat:x[0],sch:x[1],call:x[2],rp:x[3].map(i=>PROF[i]),why:x[4],by:'Research Team',dt:m+'-01'})));
+CB.push({id:nid++,c:C[0].id,sch:'Sample Flexi Cap Fund - Regular Plan - Growth',fo:'1234567/89',amt:250000,arn:'ARN-11111',dt:'2026-11-12'},{id:nid++,c:C[2].id,sch:'Sample Liquid Fund - Regular Plan - Growth',fo:'9876543',amt:100000,arn:'ARN-22222',dt:'2026-12-02'});
+drawClients();
+</script></body></html>
