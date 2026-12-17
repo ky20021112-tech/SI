@@ -198,6 +198,13 @@ alter table public.audit_log enable row level security;
 drop policy if exists audit_read on public.audit_log;
 create policy audit_read on public.audit_log for select to authenticated using (public.is_staff());
 
+-- ---------- Lock down helper functions ----------
+alter function public.stamp() set search_path = public;
+revoke execute on function public.audit() from public, anon, authenticated;
+revoke execute on function public.stamp() from public, anon, authenticated;
+revoke execute on function public.is_staff() from public, anon;
+grant execute on function public.is_staff() to authenticated;
+
 -- ---------- Allow signed-in users to reach the tables (security rules above still apply) ----------
 grant usage on schema public to authenticated;
 grant select, insert, update, delete on public.clients, public.folders, public.documents, public.leads,
