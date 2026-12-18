@@ -562,7 +562,6 @@ function drawHome() {
   const td = today(), card = (label, val, go, warn) => `<div onclick="${go}" ${warn ? 'style="border-left-color:#b3261e"' : ''}>${label}<b ${warn ? 'class="od"' : ''}>${val}</b></div>`;
   let h = '';
   if (can('clients', 'view')) h += card('Clients', C.length, 'tab(1)') + card('Families / groups', new Set(C.map(c => c.g)).size, 'tab(1)');
-  if (can('docs', 'view')) h += card('Client documents', D.filter(d => d.c).length, 'tab(2);pickF(null)') + card('SI Docs files', D.filter(d => !d.c).length, 'tab(2);pickSI(0)');
   if (can('risk', 'view')) { const r = C.filter(c => rvSt(c)[1] == 'bad').length, k = C.filter(c => rkSt(c)[1] == 'bad').length; h += card('Review due', r, "tab(3);$('rf').value='r';drawRev()", r) + card('Risk profile pending', k, "tab(3);$('rf').value='k';drawRev()", k); }
   if (can('crm', 'view')) {
     const od = T.filter(t => !t.done && t.due < td).length, tt = T.filter(t => !t.done && t.due == td).length, ol = LD.filter(l => !['Won', 'Lost'].includes(l.stage)).length, bd = C.filter(c => c.dob && c.dob.slice(5) == td.slice(5)).length;
