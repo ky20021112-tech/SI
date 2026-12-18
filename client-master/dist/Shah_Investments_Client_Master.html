@@ -238,7 +238,8 @@ function clientForm(id,pre){convLead=null;afterOnb=null;
  const c=id?C.find(x=>x.id==id):{g:'',h:'',n:'',pan:'',rm:'',mo:'',em:'',rs:'Resident',pm:12,dob:'',ad:[],...(pre||{})};
  ed=id?c:null;fa=c.ad.map(a=>({...a}));
  const f=(l,i,v,x='')=>`<div><label>${l}</label><input id="${i}" value="${esc(v)}" ${x}></div>`;
- openM(`<h3>${id?'Edit client':'Add client'}</h3><div class="g">`+f('Group Code','gc',c.g,'oninput="fillHead()"')+f('Group Head Name','gh',c.h)+f('Client Name','cn',c.n)+f('PAN Number','pn',c.pan,'maxlength="10" style="text-transform:uppercase"')+f('RM','rm',c.rm)+f('Mobile Number','mo',c.mo,'maxlength="16"')+f('Email ID','em',c.em)+f('DOB / Incorporation Date','dob',c.dob||'','type="date"')+f('Portfolio Review Every (months)','pm',c.pm||12,'type="number" min="1" max="36"')+`<div><label>Residence Status</label><select id="rs" onchange="adrTypes()"><option>Resident</option><option ${c.rs=='NRI'?'selected':''}>NRI</option></select></div></div>
+ openM(`<h3>${id?'Edit client':'Add client'}</h3><div class="g">`+f('Group Code','gc',c.g,'oninput="fillHead()" list="gcl" autocomplete="off"')+f('Group Head Name','gh',c.h)+f('Client Name','cn',c.n)+f('PAN Number','pn',c.pan,'maxlength="10" style="text-transform:uppercase"')+f('RM','rm',c.rm,'list="rml" autocomplete="off"')+f('Mobile Number','mo',c.mo,'maxlength="16"')+f('Email ID','em',c.em)+f('DOB / Incorporation Date','dob',c.dob||'',`type="date" max="${today()}"`)+f('Portfolio Review Every (months)','pm',c.pm||12,'type="number" min="1" max="36"')+`<div><label>Residence Status</label><select id="rs" onchange="adrTypes()"><option>Resident</option><option ${c.rs=='NRI'?'selected':''}>NRI</option></select></div></div>
+ <datalist id="gcl">${[...new Set(C.map(x=>x.g))].sort().map(g=>`<option value="${esc(g)}">${esc(head(g))}</option>`).join('')}</datalist><datalist id="rml">${rmList().map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
  <h3 style="margin-top:14px">Address</h3><div class="row"><div style="width:150px"><label>Type</label><select id="at"></select></div><div style="flex:1;min-width:200px"><label>Address</label><input id="ad"></div><button class="s" onclick="addAdr()">+ Add</button></div><div id="al" style="margin:6px 0 12px"></div>
  <button class="p" onclick="addClient()">${id?'Update':'Save'} client</button> <button class="s" onclick="closeM()">Cancel</button>${id?`<button class="s d" data-p="clients.delete" style="float:right" onclick="delClient(${id})">Delete client</button>`:''}`);
  adrTypes();
@@ -247,16 +248,29 @@ function adrTypes(){const o=['Home','Business'];if($('rs').value=='NRI')o.push('
 function addAdr(){const v=$('ad').value.trim();if(!v)return alert('Enter the address first.');fa.push({t:$('at').value,a:v});$('ad').value='';drawAdr()}
 function drawAdr(){$('al').innerHTML=fa.map((a,i)=>`<span class="chip"><b>${a.t}:</b> ${esc(a.a)} <a href="#" onclick="fa.splice(${i},1);drawAdr();return false">x</a></span>`).join('')}
 function fillHead(){const h=head($('gc').value.trim().toUpperCase());if(h)$('gh').value=h}
+const sp=v=>String(v||'').trim().replace(/\s+/g,' ');
+function rmList(){return [...new Set(C.map(x=>x.rm).filter(Boolean))].sort()}
+function rmFix(v){v=sp(v);return rmList().find(r=>r.toLowerCase()==v.toLowerCase())||v}
+function moFix(v,rs){v=String(v||'').replace(/[\s\-().]/g,'');if(rs!='NRI')v=v.replace(/^(\+91|0091|91(?=[6-9]\d{9}$)|0(?=[6-9]\d{9}$))/,'');return v}
+// one set of checks for the form and the Excel upload; returns an error message or ''
+function checkC(c,id){
+ if(!c.g||!c.h||!c.n)return 'Group code, head name and client name are required.';
+ if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(c.pan))return 'PAN looks wrong. Format: ABCDE1234F';
+ if(C.some(x=>x.pan==c.pan&&x.id!=id))return 'This PAN is already added.';
+ if(c.mo&&!(c.rs=='NRI'?/^\+?[0-9]{8,15}$/:/^[6-9][0-9]{9}$/).test(c.mo))return c.rs=='NRI'?'Mobile number looks wrong. Use digits only, with country code if needed.':'Mobile number looks wrong. Enter the 10-digit mobile number.';
+ if(c.em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.em))return 'Email ID looks wrong.';
+ if(c.dob&&c.dob>today())return 'Date of birth / incorporation cannot be in the future.';
+ if(!Number.isInteger(c.pm)||c.pm<1||c.pm>36)return 'Portfolio review months must be a whole number from 1 to 36.';
+ return ''}
 function addClient(){
- const c={id:0,g:$('gc').value.trim().toUpperCase(),h:$('gh').value.trim(),n:$('cn').value.trim(),pan:$('pn').value.trim().toUpperCase(),rm:$('rm').value.trim(),mo:$('mo').value.trim(),em:$('em').value.trim(),rs:$('rs').value,pm:Math.max(1,+$('pm').value||12),dob:$('dob').value,ad:[...fa]};
- if(!c.g||!c.h||!c.n)return alert('Group code, head name and client name are required.');
- if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(c.pan))return alert('PAN looks wrong. Format: ABCDE1234F');
- if(C.some(x=>x.pan==c.pan&&x.id!=(ed&&ed.id)))return alert('This PAN is already added.');
- if(c.mo&&!(c.rs=='NRI'?/^\+?[0-9]{8,15}$/:/^[6-9][0-9]{9}$/).test(c.mo))return alert(c.rs=='NRI'?'Mobile number looks wrong. Use digits only, with country code if needed.':'Mobile number looks wrong. Enter the 10-digit mobile number.');
- if(c.em&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.em))return alert('Email ID looks wrong.');
+ if($('ad').value.trim())addAdr();
+ const c={id:0,g:$('gc').value.trim().toUpperCase(),h:sp($('gh').value),n:sp($('cn').value),pan:$('pn').value.trim().toUpperCase(),rm:rmFix($('rm').value),mo:moFix($('mo').value,$('rs').value),em:$('em').value.trim().toLowerCase(),rs:$('rs').value,pm:+$('pm').value||12,dob:$('dob').value,ad:[...fa]};
+ const e=checkC(c,ed&&ed.id);if(e)return alert(e);
  if(ed){delete c.id;return saveEdit(c)}
  c.id=newId();
- const first=!C.some(x=>x.g==c.g);C.push(c);
+ const first=!C.some(x=>x.g==c.g),oh=head(c.g);
+ if(!first&&oh!=c.h&&!confirm(`Group ${c.g} already has head name "${oh}". Change it to "${c.h}" for the whole group?\n\nOK = change it, Cancel = keep "${oh}".`))c.h=oh;
+ C.push(c);
  if(convLead){const l=LD.find(x=>x.id==convLead);if(l){l.stage='Won';l.cid=c.id}convLead=null}
  if($('s4').style.display!='none')setTimeout(drawCM,0);C.forEach(x=>{if(x.g==c.g)x.h=c.h});
  closeM();drawClients();toast(first?`New folder created: ${c.g} - ${c.h} > ${c.n}`:`Added to existing group ${c.g}`);
@@ -280,7 +294,7 @@ function row(c){const has=t=>D.some(d=>d.c==c.id&&d.t==t),eye=(t,fn,ok)=>`<td><b
  `<td style="white-space:nowrap"><button class="s" data-p="docs.add" onclick="docModal(${c.id})">+ Doc</button> <button class="s" data-p="clients.edit" onclick="clientForm(${c.id})">Edit</button></td></tr>`}
 function drawClients(){save();
  const q=$('cq').value.trim().toLowerCase(),L=C.filter(c=>!q||[c.g,c.h,c.n,c.pan,c.rm,c.mo,c.em].join(' ').toLowerCase().includes(q));
- let h='';[...new Set(L.map(c=>c.g))].forEach(g=>{const m=L.filter(c=>c.g==g);h+=`<tr class="gh"><td colspan="12">📁 ${g} - ${esc(m[0].h)} <span class="note">(${m.length} client${m.length>1?'s':''})</span></td></tr>`+m.map(row).join('')});
+ let h='';[...new Set(L.map(c=>c.g))].sort((x,y)=>x.localeCompare(y,undefined,{numeric:true})).forEach(g=>{const m=L.filter(c=>c.g==g).sort((x,y)=>x.n.localeCompare(y.n));h+=`<tr class="gh"><td colspan="12">📁 ${g} - ${esc(m[0].h)} <span class="note">(${m.length} client${m.length>1?'s':''})</span></td></tr>`+m.map(row).join('')});
  $('ct').innerHTML=h||'<tr><td colspan="12" class="note">No clients found. Click + Add client.</td></tr>';
 }
 function cp(e){const t=e.dataset.t,ok=()=>toast('Address copied');(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(ok,()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();ok()})}
@@ -294,21 +308,22 @@ function expC(){if(need())return;const a=(c,t)=>c.ad.filter(x=>x.t==t).map(x=>x.
 function tpl(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([HD,['G201','Ramesh Jain','Ramesh Jain','ABCPJ1234K','Sameera','9800000000','ramesh@example.com','Resident','Home address here','Business address here','','12','15-01-1980']]);
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Clients');XLSX.writeFile(wb,'Client_Master_Template.xlsx')}
 function bulkModal(){openM(`<h3>Bulk upload clients</h3><p class="note">Use the template (or a file from Export). Existing groups are reused, new groups get new folders.</p><div class="row"><input type="file" id="xf" accept=".xlsx,.xls,.csv" style="width:auto;background:#fff"><button class="p" onclick="bulkUp()">Upload</button><button class="s" onclick="tpl()">Download template</button></div><p class="note" id="xn"></p><button class="s" onclick="closeM()">Close</button>`)}
-const nd=v=>{v=String(v).trim();if(/^\d{5}$/.test(v))return new Date(Math.round((+v-25569)*864e5)).toISOString().slice(0,10);const m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):/^\d{4}-\d{2}-\d{2}$/.test(v)?v:''};
+const nd=v=>{v=String(v).trim();if(/^\d{5}$/.test(v))return new Date(Math.round((+v-25569)*864e5)).toISOString().slice(0,10);const m=v.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4})$/),r=m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):/^\d{4}-\d{2}-\d{2}$/.test(v)?v:'';if(!r)return '';const d=new Date(r+'T00:00:00');return isNaN(d)||ymd(d)!=r?'':r};
 function bulkUp(){const f=$('xf').files[0];if(!f)return alert('Choose an Excel file first.');if(need())return;
  const r=new FileReader();r.onload=()=>{
   const wb=XLSX.read(r.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:''});
   let ok=0,bad=[],newG=new Set();
   rows.forEach((o,i)=>{const k={};for(const x in o)k[x.toLowerCase().replace(/[^a-z]/g,'')]=String(o[x]).trim();
-   const g=(k.groupcode||'').toUpperCase(),h=k.headname||head(g)||'',n=k.clientname,pan=(k.pan||'').toUpperCase(),row='Row '+(i+2);
-   if(!g||!h||!n)return bad.push(row+': group, head or client name missing');
-   if(!/^[A-Z]{5}[0-9]{4}[A-Z]$/.test(pan))return bad.push(row+': wrong PAN');
-   if(C.some(x=>x.pan==pan))return bad.push(row+': PAN already added');
-   const nri=/nri/i.test(k.residencestatus),ad=[];
+   if(!Object.values(k).some(v=>v))return;
+   const g=(k.groupcode||'').toUpperCase(),oh=head(g),nri=/nri/i.test(k.residencestatus),row='Row '+(i+2),ad=[];
+   const dv=k.dateofbirthincorporation||'',dob=nd(dv);
+   if(dv&&!dob)return bad.push(row+': date not understood (use DD-MM-YYYY)');
    if(k.homeaddress)ad.push({t:'Home',a:k.homeaddress});if(k.businessaddress)ad.push({t:'Business',a:k.businessaddress});if(nri&&k.foreignaddress)ad.push({t:'Foreign',a:k.foreignaddress});
-   if(!head(g))newG.add(g);
-   C.push({id:newId(),g,h,n,pan,rm:k.rm||'',mo:k.mobile||'',em:k.email||'',rs:nri?'NRI':'Resident',pm:Math.max(1,+k.reviewmonths||12),dob:nd(k.dateofbirthincorporation||''),ad});
-   C.forEach(x=>{if(x.g==g)x.h=h});ok++});
+   const c={id:0,g,h:oh||sp(k.headname),n:sp(k.clientname),pan:(k.pan||'').toUpperCase(),rm:rmFix(k.rm),rs:nri?'NRI':'Resident',em:(k.email||'').toLowerCase(),pm:k.reviewmonths===''?12:+k.reviewmonths,dob,ad};
+   c.mo=moFix(k.mobile,c.rs);
+   const e=checkC(c,0);if(e)return bad.push(row+': '+e);
+   if(!oh)newG.add(g);
+   c.id=newId();C.push(c);ok++});
   $('xn').innerHTML=`${ok} client(s) added, ${newG.size} new group folder(s) created.`+(bad.length?`<br>Skipped: ${bad.map(esc).join('; ')}`:'');
   $('xf').value='';drawClients()};
  r.readAsArrayBuffer(f)}
@@ -1200,9 +1215,12 @@ async function runSave() {
   try { await Store.flush(); setState('saved'); }
   catch (e) {
     console.error(e);
-    if (ONLINE && isPermErr(e)) {
+    const dataErr = ONLINE && e && /^2[23]/.test(e.code || '');
+    if (ONLINE && (isPermErr(e) || dataErr)) {
       syncing = false;
-      alert('This change was not saved: you do not have permission for it. The screen will now reload the latest data.');
+      alert(e.code === '23505' && /pan/i.test(e.message + (e.details || '')) ? 'This change was not saved: a client with this PAN already exists (it may be in a list you cannot see). The screen will now reload the latest data.'
+        : dataErr ? 'This change was not saved because some data is not valid (' + (e.message || e.code) + '). The screen will now reload the latest data.'
+        : 'This change was not saved: you do not have permission for it. The screen will now reload the latest data.');
       try { await Store.load(); redraw(); setState('saved'); } catch (x) { setState('error', x); }
       return;
     }

@@ -185,9 +185,12 @@ async function runSave() {
   try { await Store.flush(); setState('saved'); }
   catch (e) {
     console.error(e);
-    if (ONLINE && isPermErr(e)) {
+    const dataErr = ONLINE && e && /^2[23]/.test(e.code || '');
+    if (ONLINE && (isPermErr(e) || dataErr)) {
       syncing = false;
-      alert('This change was not saved: you do not have permission for it. The screen will now reload the latest data.');
+      alert(e.code === '23505' && /pan/i.test(e.message + (e.details || '')) ? 'This change was not saved: a client with this PAN already exists (it may be in a list you cannot see). The screen will now reload the latest data.'
+        : dataErr ? 'This change was not saved because some data is not valid (' + (e.message || e.code) + '). The screen will now reload the latest data.'
+        : 'This change was not saved: you do not have permission for it. The screen will now reload the latest data.');
       try { await Store.load(); redraw(); setState('saved'); } catch (x) { setState('error', x); }
       return;
     }
