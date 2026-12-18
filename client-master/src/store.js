@@ -20,13 +20,15 @@ function newId() { let v = Date.now() * 1000 + Math.floor(Math.random() * 1000);
 // i = id, f = optional id, s = text, n = number, d = date, b = yes/no, j = list/details
 const TB = [
   { name: 'clients', get: () => C, set: v => C = v, spec: [['id', 'id', 'i'], ['g', 'group_code', 's'], ['h', 'head_name', 's'], ['n', 'name', 's'], ['pan', 'pan', 's'], ['rm', 'rm', 's'], ['mo', 'mobile', 's'], ['em', 'email', 's'], ['rs', 'residence', 's'], ['pm', 'review_months', 'n'], ['dob', 'dob', 'd'], ['ad', 'addresses', 'j', []], ['rv', 'reviews', 'j', []], ['rk', 'risk_profile', 'j', null]] },
-  { name: 'folders', get: () => F, set: v => F = v, spec: [['id', 'id', 'i'], ['c', 'client_id', 'i'], ['n', 'name', 's']] },
-  { name: 'documents', get: () => D, set: v => D = v, spec: [['id', 'id', 'i'], ['c', 'client_id', 'i'], ['f', 'folder_id', 'f'], ['t', 'doc_type', 's'], ['name', 'file_name', 's'], ['mime', 'mime_type', 's'], ['size', 'size_bytes', 'n'], ['date', 'doc_date', 'd'], ['path', 'storage_path', 's']] },
+  { name: 'folders', get: () => [...F, ...FX], set: v => { F = v.filter(x => !x.del); FX = v.filter(x => x.del); }, spec: [['id', 'id', 'i'], ['c', 'client_id', 'i'], ['n', 'name', 's'], ['del', 'deleted_at', 'd'], ['delBy', 'deleted_by', 's']] },
+  { name: 'si_folders', get: () => [...SF, ...SFX], set: v => { SF = v.filter(x => !x.del); SFX = v.filter(x => x.del); }, spec: [['id', 'id', 'i'], ['p', 'parent_id', 'f'], ['n', 'name', 's'], ['at', 'created_on', 'd'], ['del', 'deleted_at', 'd'], ['delBy', 'deleted_by', 's']] },
+  { name: 'documents', get: () => [...D, ...DX], set: v => { D = v.filter(x => !x.del); DX = v.filter(x => x.del); }, spec: [['id', 'id', 'i'], ['c', 'client_id', 'f'], ['f', 'folder_id', 'f'], ['sf', 'si_folder_id', 'f'], ['t', 'doc_type', 's'], ['name', 'file_name', 's'], ['mime', 'mime_type', 's'], ['size', 'size_bytes', 'n'], ['date', 'doc_date', 'd'], ['path', 'storage_path', 's'], ['del', 'deleted_at', 'd'], ['delBy', 'deleted_by', 's']] },
   { name: 'leads', get: () => LD, set: v => LD = v, spec: [['id', 'id', 'i'], ['n', 'name', 's'], ['mo', 'mobile', 's'], ['em', 'email', 's'], ['src', 'source', 's'], ['int', 'interest', 's'], ['amt', 'expected_amount', 'n'], ['rm', 'rm', 's'], ['stage', 'stage', 's'], ['fu', 'follow_up', 'd'], ['note', 'note', 's'], ['created', 'created_on', 'd'], ['cid', 'client_id', 'f']] },
   { name: 'activities', get: () => A, set: v => A = v, spec: [['id', 'id', 'i'], ['k', 'kind', 's'], ['r', 'ref_id', 'i'], ['type', 'act_type', 's'], ['date', 'act_date', 'd'], ['note', 'note', 's']] },
   { name: 'tasks', get: () => T, set: v => T = v, spec: [['id', 'id', 'i'], ['k', 'kind', 's'], ['r', 'ref_id', 'i'], ['title', 'title', 's'], ['due', 'due_date', 'd'], ['done', 'done', 'b']] },
   { name: 'cob_entries', get: () => CB, set: v => CB = v, spec: [['id', 'id', 'i'], ['c', 'client_id', 'i'], ['sch', 'scheme', 's'], ['fo', 'folio', 's'], ['amt', 'amount', 'n'], ['arn', 'arn', 's'], ['dt', 'cob_date', 'd']] },
-  { name: 'research_calls', get: () => RC, set: v => RC = v, spec: [['id', 'id', 'i'], ['m', 'month', 's'], ['cat', 'category', 's'], ['sch', 'scheme', 's'], ['call', 'call_type', 's'], ['rp', 'risk_profiles', 'j', []], ['why', 'reason', 's'], ['by', 'published_by', 's'], ['dt', 'published_on', 'd']] }
+  { name: 'research_calls', get: () => RC, set: v => RC = v, spec: [['id', 'id', 'i'], ['m', 'month', 's'], ['cat', 'category', 's'], ['sch', 'scheme', 's'], ['call', 'call_type', 's'], ['rp', 'risk_profiles', 'j', []], ['why', 'reason', 's'], ['by', 'published_by', 's'], ['dt', 'published_on', 'd']] },
+  { name: 'pins', get: () => PN, set: v => PN = v, spec: [['id', 'id', 'i'], ['kind', 'kind', 's'], ['ref', 'ref', 's'], ['label', 'label', 's']] }
 ];
 const settingsNow = () => ({ criteria: CR, allocation: AL, last_backup: META.lastBackup });
 function applySettings(s) { CR = s.criteria || defCR(); AL = s.allocation || defAL(); META.lastBackup = s.last_backup || 0; }
@@ -81,6 +83,9 @@ async function fetchAll(name) {
   }
 }
 
+const permErr = t => Object.assign(new Error('You do not have permission for this change (' + t + ').'), { code: '42501' });
+const isPermErr = e => e && (e.code === '42501' || /row-level security|permission/i.test(e.message || ''));
+
 // ---- Store: one set of functions for both modes
 let snap = {}, snapSet = {}, syncing = false, again = false, saveT = null, ready = false, state = 'saved';
 const Store = {
@@ -92,6 +97,9 @@ const Store = {
       applySettings(st.settings || {});
       return true;
     }
+    const mine = await must(sb.from('staff').select('*').eq('email', me.toLowerCase()));
+    ME = mine[0] || null;
+    if (!ME || !ME.active) throw Object.assign(new Error('Your account does not have access. Ask the administrator.'), { noAccess: true });
     const all = await Promise.all(TB.map(t => fetchAll(t.name)));
     snap = {};
     TB.forEach((t, i) => { snap[t.name] = {}; t.set(all[i].map(r => { const row = toRow(fromRow(r, t.spec), t.spec); snap[t.name][row.id] = JSON.stringify(row); return fromRow(r, t.spec); })); });
@@ -115,12 +123,27 @@ const Store = {
         t.get().forEach(o => { const r = toRow(o, t.spec), s = JSON.stringify(r); cur[r.id] = s; if (old[r.id] !== s) ch.push(r); });
         return { t, ch, cur, del: Object.keys(old).filter(id => !(id in cur)).map(Number) };
       });
-      for (const p of [...plan].reverse()) if (p.del.length) await inChunks(p.del, 200, ids => must(sb.from(p.t.name).delete().in('id', ids)));
-      for (const p of plan) if (p.ch.length) await inChunks(p.ch, 500, rows => must(sb.from(p.t.name).upsert(rows)));
+      for (const p of [...plan].reverse()) if (p.del.length) await inChunks(p.del, 200, async ids => {
+        const rows = await must(sb.from(p.t.name).delete().in('id', ids).select('id'));
+        if (rows.length < ids.length) throw permErr(p.t.name);
+      });
+      for (const p of plan) {
+        if (!p.ch.length) continue;
+        const old = snap[p.t.name] || {}, ins = p.ch.filter(r => !(r.id in old)), upd = p.ch.filter(r => r.id in old);
+        await inChunks(ins, 500, rows => must(sb.from(p.t.name).insert(rows)));
+        await inChunks(upd, 8, rows => Promise.all(rows.map(async r => {
+          const done = await must(sb.from(p.t.name).update(r).eq('id', r.id).select('id'));
+          if (!done.length) throw permErr(p.t.name);
+        })));
+      }
       plan.forEach(p => snap[p.t.name] = p.cur);
-      const sv = settingsNow(), up = [];
-      Object.entries(sv).forEach(([k, v]) => { const s = JSON.stringify(v); if (snapSet[k] !== s) up.push({ key: k, value: v, s }); });
-      if (up.length) { await must(sb.from('settings').upsert(up.map(({ key, value }) => ({ key, value })))); up.forEach(u => snapSet[u.key] = u.s); }
+      const sv = settingsNow();
+      for (const [k, v] of Object.entries(sv)) {
+        const s = JSON.stringify(v); if (snapSet[k] === s) continue;
+        if (k in snapSet) { const done = await must(sb.from('settings').update({ value: v }).eq('key', k).select('key')); if (!done.length) throw permErr('settings'); }
+        else await must(sb.from('settings').insert({ key: k, value: v }));
+        snapSet[k] = s;
+      }
     } while (again);
   },
   async putFile(doc, blob) {
@@ -160,7 +183,16 @@ async function runSave() {
   if (syncing) { again = true; return; }
   syncing = true; setState('saving');
   try { await Store.flush(); setState('saved'); }
-  catch (e) { console.error(e); setState('error', e); clearTimeout(saveT); saveT = setTimeout(runSave, 5000); }
+  catch (e) {
+    console.error(e);
+    if (ONLINE && isPermErr(e)) {
+      syncing = false;
+      alert('This change was not saved: you do not have permission for it. The screen will now reload the latest data.');
+      try { await Store.load(); redraw(); setState('saved'); } catch (x) { setState('error', x); }
+      return;
+    }
+    setState('error', e); clearTimeout(saveT); saveT = setTimeout(runSave, 5000);
+  }
   finally { syncing = false; }
 }
 function setState(s, e) { state = s; hdr(); if (s === 'error') warn('Changes are NOT saved yet. ' + (ONLINE ? 'Check your internet. Retrying automatically...' : 'Browser storage error: ' + (e && e.message || e))); else if (s === 'saved') warn(''); }
@@ -172,7 +204,7 @@ async function addFile(meta, blob) {
   if (blob.size > MAX_FILE_MB * 1048576) throw new Error(`File is larger than ${MAX_FILE_MB} MB.`);
   const doc = { id: newId(), f: 0, ...meta, size: blob.size };
   doc.mime = doc.mime || blob.type || 'application/octet-stream';
-  doc.path = `${doc.c}/${doc.id}_${safeName(doc.name)}`;
+  doc.path = doc.c ? `${doc.c}/${doc.id}_${safeName(doc.name)}` : `si/${doc.id}_${safeName(doc.name)}`;
   await Store.putFile(doc, blob);
   D.push(doc); save();
   return doc;
@@ -186,8 +218,8 @@ async function dl(id) {
   setTimeout(() => URL.revokeObjectURL(u), 60000);
 }
 function rmDocs(pred) {
-  const gone = D.filter(pred);
-  D = D.filter(d => !pred(d));
+  const gone = [...D, ...DX].filter(pred);
+  D = D.filter(d => !pred(d)); DX = DX.filter(d => !pred(d));
   Store.delFiles(gone).catch(e => console.error('File delete failed', e));
   save();
 }
@@ -243,6 +275,7 @@ async function doRestore() {
     META.lastBackup = Math.max(META.lastBackup || 0, Date.parse(o.created) || 0);
     // older demo backups had no storage path
     D.forEach(d => { d.path = d.path || `${d.c}/${d.id}_${safeName(d.name)}`; d.f = d.f || 0; });
+    applyPerms();
     let bad = 0;
     for (const d of [...D]) { const u = o.files[d.id]; if (!u) { bad++; continue; } await Store.putFile(d, fromDataURL(u)); }
     await Store.flush();
@@ -294,19 +327,25 @@ async function refresh() {
   if (!ONLINE || !ready || syncing || state !== 'saved' || $('m').style.display === 'flex' || Date.now() - lastLoad < 60000) return;
   try {
     await Store.load();
-    if (sel && !C.some(c => c.id == sel.c)) sel = null;
-    if (sel && sel.f && !F.some(f => f.id == sel.f)) sel = { g: sel.g, c: sel.c };
-    const n = [1, 2, 3, 4, 5, 6, 7].find(i => $('s' + i).style.display !== 'none') || 1;
-    tab(n);
+    redraw();
   } catch (e) { console.error(e); }
 }
 window.addEventListener('focus', refresh);
+function redraw() {
+  applyPerms();
+  if (sel && sel.c && !C.some(c => c.id == sel.c)) sel = null;
+  if (sel && sel.f && !F.some(f => f.id == sel.f)) sel = { g: sel.g, c: sel.c };
+  if (sel && sel.si && !SF.some(f => f.id == sel.si)) sel = { si: 0 };
+  const n = [0, 1, 2, 3, 4, 5, 6, 7, 8].find(i => $('s' + i).style.display !== 'none') || 0;
+  tab(allowedTab(n) ? n : 0);
+}
 
 // ---- Start
 async function init() {
   hdr();
   try {
     if (!ONLINE) {
+      ME = { email: 'demo@local', full_name: 'Demo user', role: 'admin', active: true, perms: {} };
       await IDB.open();
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
       const had = await Store.load();
@@ -325,7 +364,7 @@ async function init() {
       try { await Store.load(); }
       catch (e) {
         console.error(e);
-        if (/permission|row-level|JWT|401|403/i.test(e.message || '')) { await sb.auth.signOut(); return loginScreen('Your account does not have access. Ask the administrator.'); }
+        if (e.noAccess || /permission|row-level|JWT|401|403/i.test(e.message || '')) { await sb.auth.signOut(); return loginScreen('Your account does not have access. Ask the administrator.'); }
         return warn('Could not load data: ' + (e.message || e) + '. Check your internet and reload the page.');
       }
     }
@@ -333,6 +372,8 @@ async function init() {
   ready = true;
   if (!ONLINE) await Store.flush();
   setState('saved');
-  drawClients();
+  applyPerms();
+  if (isAdmin()) autoPurge();
+  tab(0);
 }
 init();

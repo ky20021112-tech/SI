@@ -56,23 +56,38 @@ button.p:disabled{opacity:.45;cursor:not-allowed}
 .kp b{display:block;font-size:22px;color:var(--b)}
 .od{color:#b3261e;font-weight:bold}
 .note{color:#667;font-size:12px}
+tr.fold td{background:#fbfcff}
+.pinbar{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.chip.pin{background:#fff9c4}.chip.pin a{text-decoration:none;color:var(--b)}
+.dz{border:2px dashed var(--bd);border-radius:6px;padding:10px;text-align:center;color:#667;margin-bottom:8px}.dz.over{background:var(--l);border-color:var(--b)}
+.crumb{font-size:15px;margin-bottom:8px}.crumb a{color:var(--b)}
 footer{text-align:center;padding:14px;color:var(--b);font-size:12px}
 </style><script src="../vendor/xlsx.core.min.js"></script><script src="../vendor/supabase.js"></script><script src="config.js"></script></head><body>
 <header style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Shah Investments</span><span id="hb" style="font-size:13px;font-weight:normal"></span></header><div id="warn" style="display:none;background:#fde8e6;color:#b3261e;padding:8px 20px;font-weight:bold"></div>
-<div id="app"><aside id="sb"><button onclick="document.getElementById('sb').classList.toggle('c')" title="Collapse menu"><span>☰</span><span class="lb">Menu</span></button><button id="t1" class="on" onclick="tab(1)" title="Client Master"><span>👥</span><span class="lb">Client Master</span></button><button id="t2" onclick="tab(2)" title="Document Management"><span>🗂</span><span class="lb">Document Management</span></button><button id="t3" onclick="tab(3)" title="Risk Profile and Review"><span>📊</span><span class="lb">Risk Profile and Review</span></button><button id="t4" onclick="tab(4)" title="Clients Management"><span>👔</span><span class="lb">Clients Management</span></button><button id="t5" onclick="tab(5)" title="Research &amp; Advisory"><span>🔬</span><span class="lb">Research &amp; Advisory</span></button><button id="t6" onclick="tab(6)" title="Change of Broker"><span>🔁</span><span class="lb">Change of Broker</span></button><button id="t7" onclick="tab(7)" title="Backup &amp; Settings"><span>💾</span><span class="lb">Backup &amp; Settings</span></button></aside>
+<div id="app"><aside id="sb"><button onclick="document.getElementById('sb').classList.toggle('c')" title="Collapse menu"><span>☰</span><span class="lb">Menu</span></button><button id="t0" class="on" onclick="tab(0)" title="Dashboard"><span>🏠</span><span class="lb">Dashboard</span></button><button id="t1" onclick="tab(1)" title="Client Master"><span>👥</span><span class="lb">Client Master</span></button><button id="t2" onclick="tab(2)" title="Document Management"><span>🗂</span><span class="lb">Document Management</span></button><button id="t3" onclick="tab(3)" title="Risk Profile and Review"><span>📊</span><span class="lb">Risk Profile and Review</span></button><button id="t4" onclick="tab(4)" title="Clients Management"><span>👔</span><span class="lb">Clients Management</span></button><button id="t5" onclick="tab(5)" title="Research &amp; Advisory"><span>🔬</span><span class="lb">Research &amp; Advisory</span></button><button id="t6" onclick="tab(6)" title="Change of Broker"><span>🔁</span><span class="lb">Change of Broker</span></button><button id="t7" onclick="tab(7)" title="Backup &amp; Settings"><span>💾</span><span class="lb">Backup &amp; Settings</span></button><button id="t8" onclick="tab(8)" title="Admin" style="display:none"><span>🛡</span><span class="lb">Admin</span></button></aside>
 <main>
-<section id="s1">
+<section id="s0">
+<div class="card row" style="justify-content:space-between;align-items:center"><div><h3 style="margin:0">Welcome, <span id="hname"></span></h3><span class="note" id="hrole"></span></div></div>
+<div class="card"><div class="pinbar"></div></div>
+<div class="kp" id="hk"></div>
+<div class="card" id="htasks"></div>
+</section>
+<section id="s8" style="display:none">
+<div class="card row" style="justify-content:space-between;align-items:center"><div class="row" id="atabs"></div><span class="note">Admin only</span></div>
+<div id="aa"></div>
+</section>
+<section id="s1" style="display:none">
 <div class="card row" style="justify-content:space-between;align-items:center">
 <div style="flex:1;max-width:340px"><input id="cq" class="w" placeholder="Search clients (name, PAN, group, RM...)" oninput="drawClients()"></div>
-<div class="row"><button class="p" onclick="clientForm()">+ Add client</button><button class="s" onclick="bulkModal()">⬆ Bulk upload</button><button class="s" onclick="expC()">⬇ Export</button></div>
+<div class="row"><button class="p" data-p="clients.add" onclick="clientForm()">+ Add client</button><button class="s" data-p="clients.add" onclick="bulkModal()">⬆ Bulk upload</button><button class="s" onclick="expC()">⬇ Export</button></div>
 </div>
 <div class="card"><div class="tw"><table><thead><tr><th>Client</th><th>PAN</th><th>RM</th><th>Mobile</th><th>Email</th><th>DOB / Inc. date</th><th>Status</th><th>Address (click to copy)</th><th>PAN</th><th>Aadhaar</th><th>Other</th><th></th></tr></thead><tbody id="ct"></tbody></table></div></div>
 </section>
 
 <section id="s2" style="display:none">
+<div class="card" style="padding:8px 14px"><div class="pinbar"></div></div>
 <div class="card"><div class="row">
 <div style="flex:2;min-width:220px"><label>Search (name, PAN, group, file, doc type)</label><input id="q" oninput="drawDocs()" placeholder="Type to search..."></div>
-<div><label>Doc type</label><select id="ft" onchange="drawDocs()"><option value="">All</option><option>PAN</option><option>Aadhaar</option><option>Other</option><option>Risk Profile</option><option>Scheme Selection</option></select></div>
+<div><label>Doc type</label><select id="ft" onchange="drawDocs()"><option value="">All</option><option>PAN</option><option>Aadhaar</option><option>Other</option><option>Risk Profile</option><option>Scheme Selection</option><option>SI Doc</option></select></div>
 <div><label>Sort</label><select id="so" onchange="drawDocs()"><option value="d">Newest first</option><option value="n">File name</option><option value="c">Client name</option></select></div>
 <button class="s" onclick="document.getElementById('bk').style.display=document.getElementById('bk').style.display=='none'?'block':'none'">Bulk search</button>
 </div>
@@ -80,17 +95,47 @@ footer{text-align:center;padding:14px;color:var(--b);font-size:12px}
 </div>
 <div class="dms">
 <div class="card"><h3>Folders</h3><input id="fs" class="w" placeholder="Search folders..." oninput="drawTree()" style="margin-bottom:8px"><div class="tree" id="tr"></div></div>
-<div class="card"><h3 id="ttl">All documents</h3>
+<div class="card" ondragover="event.preventDefault();document.querySelectorAll('.dz').forEach(z=>z.classList.add('over'))" ondragleave="if(!this.contains(event.relatedTarget))document.querySelectorAll('.dz').forEach(z=>z.classList.remove('over'))" ondrop="dropOn(event)">
+<div style="float:right"><button class="s sm" id="pinb" onclick="togglePin()">📌 Pin</button></div>
+<div id="vclient">
+<h3 id="ttl">All client documents</h3>
 <div class="row" style="margin-bottom:8px">
 <button class="s" onclick="selAll()">Select all</button>
 <button class="s" onclick="bulkDl()">Download selected</button>
-<button class="s d" onclick="bulkDel()">Delete selected</button>
+<button class="s d" data-p="docs.delete" onclick="bulkDel()">Delete selected</button>
 <button class="s" onclick="expD()">⬇ Export list</button>
-<button class="p" id="up" onclick="docModal(sel.c,sel.f)" style="display:none">+ Upload here</button>
-<button class="p" id="nf" onclick="newFolder()" style="display:none">+ New folder</button>
-<button class="s d" id="df" onclick="delFolder()" style="display:none">Delete folder</button>
+<button class="p" id="up" data-p="docs.add" onclick="docModal(sel.c,sel.f)" style="display:none">+ Upload here</button>
+<button class="p" id="nf" data-p="docs.add" onclick="newFolder()" style="display:none">+ New folder</button>
+<button class="s d" id="df" data-p="docs.delete" onclick="delFolder()" style="display:none">Delete folder</button>
 <span class="note" id="cnt"></span></div>
+<div class="dz" id="dzc" data-p="docs.add" style="display:none">⬇ Drag and drop files here to upload into this folder</div>
 <div class="tw"><table><thead><tr><th></th><th>File</th><th>Type</th><th>Client</th><th>Folder</th><th>Date</th><th></th></tr></thead><tbody id="dt"></tbody></table></div>
+</div>
+<div id="vsi" style="display:none">
+<div class="crumb" id="sicrumb"></div>
+<div class="row" style="margin-bottom:8px">
+<button class="p" data-p="docs.add" onclick="siNewFolder()">+ New folder</button>
+<button class="p" data-p="docs.add" onclick="siUpload()">⬆ Upload files</button>
+<button class="s" onclick="selAll()">Select all</button>
+<button class="s" data-p="docs.edit" onclick="siRename()">✏ Rename</button>
+<button class="s" data-p="docs.edit" onclick="siMove()">➜ Move</button>
+<button class="s" onclick="bulkDl()">⬇ Download</button>
+<button class="s d" data-p="docs.delete" onclick="bulkDel()">🗑 Delete</button>
+<span class="note" id="sicnt"></span></div>
+<div class="dz" data-p="docs.add">⬇ Drag and drop files here to upload into this folder</div>
+<div class="tw"><table><thead><tr><th></th><th>Name</th><th>Type</th><th>Size / items</th><th>Date</th><th></th></tr></thead><tbody id="sit"></tbody></table></div>
+<p class="note">Double-click a folder to open it. You can also drop files on a folder in the left panel.</p>
+</div>
+<div id="vbin" style="display:none">
+<h3>🗑 Recycle Bin</h3>
+<div class="row" style="margin-bottom:8px">
+<button class="s" onclick="selAll()">Select all</button>
+<button class="p" data-p="docs.edit" onclick="binRestore()">↩ Restore</button>
+<button class="s d" data-p="docs.delete" onclick="binDelete()">Delete forever</button>
+<button class="s d" data-p="docs.delete" onclick="binEmpty()">Empty Recycle Bin</button>
+<span class="note" id="bcnt"></span></div>
+<div class="tw"><table><thead><tr><th></th><th>Name</th><th>Type</th><th>Was in</th><th>Deleted on</th><th>Deleted by</th><th>Days left</th></tr></thead><tbody id="bint"></tbody></table></div>
+</div>
 </div></div>
 </section>
 <section id="s3" style="display:none">
@@ -114,7 +159,7 @@ footer{text-align:center;padding:14px;color:var(--b);font-size:12px}
 </div></div>
 <div id="cm2" style="display:none">
 <div class="kp" id="lk"></div>
-<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="row" id="lst"></div><div class="row"><button class="p" onclick="leadForm()">+ Add lead</button><button class="s" onclick="expL()">⬇ Export</button></div></div>
+<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="row" id="lst"></div><div class="row"><button data-p="crm.add" class="p" onclick="leadForm()">+ Add lead</button><button class="s" onclick="expL()">⬇ Export</button></div></div>
 <div class="tw"><table><thead><tr><th>Name</th><th>Mobile</th><th>Source</th><th>Interested in</th><th>Expected amount</th><th>RM</th><th>Stage</th><th>Next follow-up</th><th>Last contact</th><th></th></tr></thead><tbody id="lt"></tbody></table></div></div>
 </div>
 </section>
@@ -125,15 +170,15 @@ footer{text-align:center;padding:14px;color:var(--b);font-size:12px}
 <section id="s6" style="display:none">
 <div class="card row" style="justify-content:space-between;align-items:center">
 <div class="row"><div style="width:280px"><input id="cbq" class="w" placeholder="Search client, PAN, scheme, folio, ARN..." oninput="drawCOB()"></div><div style="width:160px"><select id="cbm" style="background:#fff" onchange="drawCOB()"></select></div></div>
-<div class="row"><button class="p" onclick="cobStart()">+ New COB entry</button><button class="s" onclick="expCOB()">⬇ Export</button></div>
+<div class="row"><button data-p="cob.add" class="p" onclick="cobStart()">+ New COB entry</button><button class="s" onclick="expCOB()">⬇ Export</button></div>
 </div>
 <div class="kp" id="cbk"></div>
 <div class="card"><div class="tw"><table><thead><tr><th>COB date</th><th>Client</th><th>Group</th><th>Scheme</th><th>Folio</th><th>Amount</th><th>ARN (previous broker)</th><th>RM</th><th></th></tr></thead><tbody id="cbt"></tbody></table></div></div>
 </section>
 <section id="s7" style="display:none">
-<div class="card"><h3>Backup</h3><p>All data and documents are saved inside this browser on this computer. Take a backup regularly (at least once a week) and keep it in a safe place, such as a pen drive or Google Drive.</p><p id="bkinfo" class="note"></p><div class="row"><button class="p" onclick="backup()">⬇ Download backup</button><button class="s" onclick="$('rf2').click()">⬆ Restore from backup</button><input type="file" id="rf2" accept=".json" style="display:none" onchange="restore(this)"></div></div>
+<div class="card"><h3>Backup</h3><p>Download a copy of all data and documents you can see. Take a backup at least once a week and keep it in a safe place, such as a pen drive or Google Drive.</p><p id="bkinfo" class="note"></p><div class="row"><button class="p" onclick="backup()">⬇ Download backup</button><button data-p="admin" class="s" onclick="$('rf2').click()">⬆ Restore from backup</button><input type="file" id="rf2" accept=".json" style="display:none" onchange="restore(this)"></div></div>
 <div class="card"><h3>Storage</h3><p id="stinfo" class="note"></p></div>
-<div class="card"><h3>Start fresh</h3><p class="note">Use this to remove the sample data before entering real clients. Download a backup first if you need anything.</p><div class="row"><button class="s d" onclick="eraseAll()">Erase all data</button><button class="s" onclick="loadSample()">Load sample data</button></div></div>
+<div class="card" data-p="admin"><h3>Start fresh</h3><p class="note">Use this to remove the sample data before entering real clients. Download a backup first if you need anything.</p><div class="row"><button data-p="admin" class="s d" onclick="eraseAll()">Erase all data</button><button data-p="admin" class="s" onclick="loadSample()">Load sample data</button></div></div>
 </section>
 </main></div>
 
@@ -148,7 +193,7 @@ const today=()=>ymd(new Date()),cl=d=>C.find(c=>c.id==d.c);
 const toast=t=>{save();const e=$('ts');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2500)};
 const head=g=>(C.find(c=>c.g==g)||{}).h;
 const path=(c,f)=>`${c.g} - ${head(c.g)} / ${c.n}${f?' / '+F.find(x=>x.id==f).n:''}`;
-function tab(n){[1,2,3,4,5,6,7].forEach(i=>{$('s'+i).style.display=i==n?'block':'none';$('t'+i).className=i==n?'on':''});n==2?drawDocs():n==3?drawRev():n==4?drawCM():n==5?drawRA():n==6?drawCOB():n==7?drawSet():drawClients()}
+function tab(n){if(!allowedTab(n))n=0;[0,1,2,3,4,5,6,7,8].forEach(i=>{$('s'+i).style.display=i==n?'block':'none';$('t'+i).className=i==n?'on':''});n==0?drawHome():n==2?drawDocs():n==3?drawRev():n==4?drawCM():n==5?drawRA():n==6?drawCOB():n==7?drawSet():n==8?drawAdmin():drawClients()}
 function closeM(){$('m').style.display='none';$('mb').innerHTML='';urls.splice(0).forEach(u=>URL.revokeObjectURL(u));save()}
 function openM(h){$('mb').innerHTML=h;$('m').style.display='flex'}
 
@@ -159,7 +204,7 @@ function clientForm(id,pre){convLead=null;afterOnb=null;
  const f=(l,i,v,x='')=>`<div><label>${l}</label><input id="${i}" value="${esc(v)}" ${x}></div>`;
  openM(`<h3>${id?'Edit client':'Add client'}</h3><div class="g">`+f('Group Code','gc',c.g,'oninput="fillHead()"')+f('Group Head Name','gh',c.h)+f('Client Name','cn',c.n)+f('PAN Number','pn',c.pan,'maxlength="10" style="text-transform:uppercase"')+f('RM','rm',c.rm)+f('Mobile Number','mo',c.mo,'maxlength="16"')+f('Email ID','em',c.em)+f('DOB / Incorporation Date','dob',c.dob||'','type="date"')+f('Portfolio Review Every (months)','pm',c.pm||12,'type="number" min="1" max="36"')+`<div><label>Residence Status</label><select id="rs" onchange="adrTypes()"><option>Resident</option><option ${c.rs=='NRI'?'selected':''}>NRI</option></select></div></div>
  <h3 style="margin-top:14px">Address</h3><div class="row"><div style="width:150px"><label>Type</label><select id="at"></select></div><div style="flex:1;min-width:200px"><label>Address</label><input id="ad"></div><button class="s" onclick="addAdr()">+ Add</button></div><div id="al" style="margin:6px 0 12px"></div>
- <button class="p" onclick="addClient()">${id?'Update':'Save'} client</button> <button class="s" onclick="closeM()">Cancel</button>${id?`<button class="s d" style="float:right" onclick="delClient(${id})">Delete client</button>`:''}`);
+ <button class="p" onclick="addClient()">${id?'Update':'Save'} client</button> <button class="s" onclick="closeM()">Cancel</button>${id?`<button class="s d" data-p="clients.delete" style="float:right" onclick="delClient(${id})">Delete client</button>`:''}`);
  adrTypes();
 }
 function adrTypes(){const o=['Home','Business'];if($('rs').value=='NRI')o.push('Foreign');$('at').innerHTML=o.map(x=>`<option>${x}</option>`).join('');fa=fa.filter(a=>o.includes(a.t));drawAdr()}
@@ -193,10 +238,10 @@ function doDel(id){if($('dx').value!=='DELETE')return;
  C=C.filter(x=>x.id!=id);CB=CB.filter(b=>b.c!=id);LD.forEach(l=>{if(l.cid==id)l.cid=0});rmDocs(d=>d.c==id);A=A.filter(a=>!(a.k=='c'&&a.r==id));T=T.filter(t=>!(t.k=='c'&&t.r==id));F=F.filter(f=>f.c!=id);if(sel)sel=null;closeM();drawClients();if($('s4').style.display!='none')drawCM();toast('Client deleted')}
 
 // ---- Client list
-function row(c){const has=t=>D.some(d=>d.c==c.id&&d.t==t),eye=(t,fn,ok)=>`<td><button class="e" title="${t}" ${ok?'':'disabled'} onclick="${fn}">👁</button></td>`;
+function row(c){const has=t=>D.some(d=>d.c==c.id&&d.t==t),eye=(t,fn,ok)=>`<td><button class="e" title="${t}" ${ok&&can('docs','view')?'':'disabled'} onclick="${fn}">👁</button></td>`;
  return `<tr><td>${esc(c.n)}</td><td>${c.pan}</td><td>${esc(c.rm)}</td><td>${esc(c.mo)}</td><td>${esc(c.em)}</td><td>${fd(c.dob)||'-'}</td><td>${c.rs}</td><td class="a">${c.ad.map(a=>`<span class="chip cp" title="Click to copy" data-t="${esc(a.a)}" onclick="cp(this)"><b>${a.t}:</b> ${esc(a.a)}</span>`).join('')}</td>`+
  eye('View PAN',`viewDocs(${c.id},'PAN')`,has('PAN'))+eye('View Aadhaar',`viewDocs(${c.id},'Aadhaar')`,has('Aadhaar'))+eye('Open folder files',`folderFiles(${c.id})`,D.some(d=>d.c==c.id))+
- `<td><button class="s" onclick="docModal(${c.id})">+ Doc</button> <button class="s" onclick="clientForm(${c.id})">Edit</button></td></tr>`}
+ `<td style="white-space:nowrap"><button class="s" data-p="docs.add" onclick="docModal(${c.id})">+ Doc</button> <button class="s" data-p="clients.edit" onclick="clientForm(${c.id})">Edit</button></td></tr>`}
 function drawClients(){save();
  const q=$('cq').value.trim().toLowerCase(),L=C.filter(c=>!q||[c.g,c.h,c.n,c.pan,c.rm,c.mo,c.em].join(' ').toLowerCase().includes(q));
  let h='';[...new Set(L.map(c=>c.g))].forEach(g=>{const m=L.filter(c=>c.g==g);h+=`<tr class="gh"><td colspan="12">📁 ${g} - ${esc(m[0].h)} <span class="note">(${m.length} client${m.length>1?'s':''})</span></td></tr>`+m.map(row).join('')});
@@ -210,8 +255,6 @@ const need=()=>typeof XLSX=='undefined'?(alert('Excel library did not load. Chec
 function expC(){if(need())return;const a=(c,t)=>c.ad.filter(x=>x.t==t).map(x=>x.a).join(' | ');
  const ws=XLSX.utils.aoa_to_sheet([HD,...C.map(c=>[c.g,c.h,c.n,c.pan,c.rm,c.mo,c.em,c.rs,a(c,'Home'),a(c,'Business'),a(c,'Foreign'),c.pm||12,fd(c.dob)])]);
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Clients');XLSX.writeFile(wb,'Client_Master_Export.xlsx')}
-function expD(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([['File','Type','Client','PAN','Folder','Date'],...window._L.map(d=>{const c=cl(d);return [d.name,d.t,c.n,c.pan,path(c,d.f),fd(d.date)]})]);
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Documents');XLSX.writeFile(wb,'Documents_List.xlsx')}
 function tpl(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([HD,['G201','Ramesh Jain','Ramesh Jain','ABCPJ1234K','Sameera','9800000000','ramesh@example.com','Resident','Home address here','Business address here','','12','15-01-1980']]);
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Clients');XLSX.writeFile(wb,'Client_Master_Template.xlsx')}
 function bulkModal(){openM(`<h3>Bulk upload clients</h3><p class="note">Use the template (or a file from Export). Existing groups are reused, new groups get new folders.</p><div class="row"><input type="file" id="xf" accept=".xlsx,.xls,.csv" style="width:auto;background:#fff"><button class="p" onclick="bulkUp()">Upload</button><button class="s" onclick="tpl()">Download template</button></div><p class="note" id="xn"></p><button class="s" onclick="closeM()">Close</button>`)}
@@ -235,56 +278,12 @@ function bulkUp(){const f=$('xf').files[0];if(!f)return alert('Choose an Excel f
  r.readAsArrayBuffer(f)}
 
 // ---- Documents
-function docModal(cid,fid){if(!cid)return;const c=C.find(x=>x.id==cid);
- openM(`<h3>Add document - ${esc(c.n)}</h3><div class="g"><div><label>Document type</label><select id="dtp"><option>PAN</option><option>Aadhaar</option><option>Other</option></select></div><div><label>Save in</label><select id="dfo"><option value="0">Client folder</option>${F.filter(f=>f.c==cid).map(f=>`<option value="${f.id}" ${f.id==fid?'selected':''}>${esc(f.n)}</option>`).join('')}</select></div></div><br><label>File (image or PDF)</label><input type="file" id="dfl" accept="image/*,.pdf"><p class="note">Folder: ${esc(path(c))}</p><button class="p" onclick="saveDoc(${cid})">Save document</button> <button class="s" onclick="closeM()">Cancel</button>`)}
-function saveDoc(cid){const f=$('dfl').files[0];if(!f)return alert('Choose a file first.');
- const t=$('dtp').value,fo=+$('dfo').value;
- addFile({c:cid,f:fo,t,name:f.name,mime:f.type,date:today()},f).then(()=>{closeM();drawClients();if($('s2').style.display!='none')drawDocs();toast('Document saved in client folder')},e=>alert('Could not save the file: '+e))}
 function seed(c,t,date){return addFile({c:c.id,f:0,t,name:`${c.n.replace(/ /g,'_')}_${t}.svg`,mime:'image/svg+xml',date},new Blob([ph(t+' card',c.n)],{type:'image/svg+xml'}))}
 async function show(list,x=''){const u=await Promise.all(list.map(d=>fileURL(d.id)));
  openM(list.map((d,i)=>(!u[i]?'<p class="od">File not found.</p>':!/^image\//.test(d.mime)?`<iframe src="${u[i]}" ${d.mime=='text/html'?'sandbox':''}></iframe>`:`<img src="${u[i]}" alt="">`)+`<div class="note">${esc(d.name)} - ${d.t} - ${fd(d.date)} ${u[i]?`<a href="#" onclick="dl(${d.id});return false">Download</a>`:''}</div>`).join('<br>')+`<br>${x}<button class="s" onclick="closeM()">Close</button>`)}
 const viewDocs=(cid,t)=>show(D.filter(d=>d.c==cid&&d.t==t));
 function folderFiles(cid){const c=C.find(x=>x.id==cid);
  openM(`<h3>📂 ${esc(path(c))}</h3><table><thead><tr><th>File</th><th>Type</th><th>Folder</th><th>Date</th><th></th></tr></thead><tbody>`+D.filter(d=>d.c==cid).map(d=>`<tr><td>${esc(d.name)}</td><td>${d.t}</td><td>${d.f?esc(F.find(x=>x.id==d.f).n):'-'}</td><td>${fd(d.date)}</td><td><button class="s" onclick="show([D.find(x=>x.id==${d.id})])">Open</button></td></tr>`).join('')+`</tbody></table><br><button class="s" onclick="closeM()">Close</button>`)}
-
-// ---- DMS
-const grp=()=>{const m={};C.forEach(c=>(m[c.g]=m[c.g]||{h:c.h,cl:[]}).cl.push(c));return m};
-function drawTree(){
- const m=grp(),fq=$('fs').value.trim().toLowerCase();
- let h=`<div class="${!sel?'on':''}" onclick="pickF(null)">📁 All documents <small>(${D.length})</small></div>`;
- for(const g in m){const gm=(g+' '+m[g].h).toLowerCase().includes(fq),cls=m[g].cl.filter(c=>gm||(c.n+' '+c.pan).toLowerCase().includes(fq));if(!gm&&!cls.length)continue;
-  h+=`<div class="${sel&&sel.g==g&&!sel.c?'on':''}" onclick="pickF('${g}')">📁 ${g} - ${esc(m[g].h)} <small>(${D.filter(d=>cl(d).g==g).length})</small></div>`;
-  cls.forEach(c=>{h+=`<div class="sub ${sel&&sel.c==c.id&&!sel.f?'on':''}" onclick="pickF('${g}',${c.id})">📂 ${esc(c.n)} <small>(${D.filter(d=>d.c==c.id).length})</small></div>`;
-   F.filter(f=>f.c==c.id).forEach(f=>h+=`<div class="sub2 ${sel&&sel.f==f.id?'on':''}" onclick="pickF('${g}',${c.id},${f.id})">📁 ${esc(f.n)} <small>(${D.filter(d=>d.f==f.id).length})</small></div>`)})}
- $('tr').innerHTML=h;
-}
-function pickF(g,c,f){sel=g?{g,c,f}:null;pick.clear();drawDocs()}
-function newFolder(){const n=(prompt('New folder name (inside this client folder)')||'').trim();if(!n)return;
- if(F.some(f=>f.c==sel.c&&f.n.toLowerCase()==n.toLowerCase()))return alert('This folder already exists.');
- F.push({id:newId(),c:sel.c,n});drawDocs();toast('Folder created')}
-function delFolder(){const f=F.find(x=>x.id==sel.f),n=D.filter(d=>d.f==f.id).length;if(!confirm(`Delete folder ${f.n}${n?` and its ${n} file(s)`:''}?`))return;
- rmDocs(d=>d.f==f.id);F=F.filter(x=>x.id!=f.id);sel={g:sel.g,c:sel.c};drawClients();drawDocs()}
-function drawDocs(){save();
- drawTree();
- const q=$('q').value.trim().toLowerCase(),ft=$('ft').value,so=$('so').value;
- const terms=$('bt').value.split(/[\n,;]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);
- const hay=d=>{const c=cl(d);return [d.name,d.t,c.n,c.pan,c.g,c.h,c.rm,c.mo,c.em,d.f?F.find(x=>x.id==d.f).n:''].join(' ').toLowerCase()};
- let L=D.filter(d=>{const c=cl(d);
-  if(sel&&(c.g!=sel.g||(sel.c&&c.id!=sel.c)||(sel.f&&d.f!=sel.f)))return false;
-  if(ft&&d.t!=ft)return false;
-  const h=hay(d);if(q&&!q.split(/\s+/).every(w=>h.includes(w)))return false;
-  if(terms.length&&!terms.some(t=>h.includes(t)))return false;return true});
- L.sort((a,b)=>so=='n'?a.name.localeCompare(b.name):so=='c'?cl(a).n.localeCompare(cl(b).n):b.date.localeCompare(a.date)||b.id-a.id);
- $('bn').innerHTML=terms.length?`${terms.length} terms searched. Not found: ${terms.filter(t=>!D.some(d=>hay(d).includes(t))).map(esc).join(', ')||'none'}`:'';
- $('ttl').textContent=!sel?'All documents':sel.f?F.find(x=>x.id==sel.f).n:sel.c?C.find(x=>x.id==sel.c).n:sel.g+' - '+grp()[sel.g].h;
- $('up').style.display=sel&&sel.c?'inline-block':'none';$('nf').style.display=sel&&sel.c&&!sel.f?'inline-block':'none';$('df').style.display=sel&&sel.f?'inline-block':'none';
- $('cnt').textContent=`${L.length} file(s), ${pick.size} selected`;window._L=L;
- $('dt').innerHTML=L.map(d=>{const c=cl(d);return `<tr><td><input type="checkbox" style="width:auto" ${pick.has(d.id)?'checked':''} onchange="tg(${d.id})"></td><td>${esc(d.name)}</td><td>${d.t}</td><td>${esc(c.n)}</td><td>${esc(path(c,d.f))}</td><td>${fd(d.date)}</td><td><button class="e" title="View" onclick="show([D.find(x=>x.id==${d.id})])">👁</button><button class="e" title="Download" onclick="dl(${d.id})">⬇</button></td></tr>`}).join('')||'<tr><td colspan="7" class="note">No documents found.</td></tr>';
-}
-function tg(i){pick.has(i)?pick.delete(i):pick.add(i);$('cnt').textContent=`${window._L.length} file(s), ${pick.size} selected`}
-function selAll(){const all=window._L.every(d=>pick.has(d.id));window._L.forEach(d=>all?pick.delete(d.id):pick.add(d.id));drawDocs()}
-function bulkDl(){if(!pick.size)return alert('Select files first.');[...pick].forEach((id,i)=>setTimeout(()=>dl(id),i*400))}
-function bulkDel(){if(!pick.size)return alert('Select files first.');if(!confirm(`Delete ${pick.size} file(s)?`))return;rmDocs(d=>pick.has(d.id));pick.clear();drawClients();drawDocs();toast('Files deleted')}
 
 // ---- Portfolio review & risk profiling
 const days=d=>Math.floor((Date.now()-new Date(d))/864e5),lastRv=c=>{const r=c.rv||[];return r.length?r[r.length-1].date:''};
@@ -296,13 +295,13 @@ function drawRev(){save();if($('s4').style.display!='none')drawCM();
  const L=C.filter(c=>(!q||[c.g,c.h,c.n,c.pan,c.rm].join(' ').toLowerCase().includes(q))&&(!fl||(fl=='r'&&rvSt(c)[1]=='bad')||(fl=='k'&&rkSt(c)[1]=='bad')));
  $('rsum').innerHTML=`Clients: <b>${C.length}</b> &nbsp; Review due: <b>${C.filter(c=>rvSt(c)[1]=='bad').length}</b> &nbsp; Risk profile pending or expired: <b>${C.filter(c=>rkSt(c)[1]=='bad').length}</b>`;
  let h='';[...new Set(L.map(c=>c.g))].forEach(g=>{const m=L.filter(c=>c.g==g);
-  h+=`<tr class="gh"><td colspan="11">📁 ${g} - ${esc(m[0].h)} family <span class="note">(${m.length})</span></td><td style="padding:4px 9px"><button class="s" style="width:100%" onclick="revModal([${m.map(c=>c.id)}])">Mark whole family reviewed</button></td></tr>`+m.map(c=>{const l=lastRv(c),a=rvSt(c),k=rkSt(c);
-   return `<tr><td>${esc(c.n)}</td><td>${c.pan}</td><td>${esc(c.mo)}</td><td>${esc(c.em)}</td><td>${c.pm||12} months</td><td><a href="#" onclick="goClient(${c.id});return false">View more detail</a></td><td>${fd(l)||'-'}</td><td>${l?days(l)+' days ago':'-'}</td><td><span class="chip ${a[1]}">${a[0]}</span></td><td>${c.rk?esc(c.rk.cat)+(c.rk.score?' ('+c.rk.score+'/28)':''):'-'}</td><td>${c.rk?fd(c.rk.date)+'<br><span class="note">valid till '+fd(till(c))+'</span><br>':''}<span class="chip ${k[1]}">${k[0]}</span></td><td><button class="s" onclick="revModal([${c.id}])">Mark reviewed</button> <button class="s" onclick="${c.rk?'viewRisk('+c.id+')':'riskModal('+c.id+')'}">${c.rk?'View risk profile':'Start risk profiling'}</button></td></tr>`}).join('')});
+  h+=`<tr class="gh"><td colspan="11">📁 ${g} - ${esc(m[0].h)} family <span class="note">(${m.length})</span></td><td style="padding:4px 9px"><button data-p="risk.edit" class="s" style="width:100%" onclick="revModal([${m.map(c=>c.id)}])">Mark whole family reviewed</button></td></tr>`+m.map(c=>{const l=lastRv(c),a=rvSt(c),k=rkSt(c);
+   return `<tr><td>${esc(c.n)}</td><td>${c.pan}</td><td>${esc(c.mo)}</td><td>${esc(c.em)}</td><td>${c.pm||12} months</td><td><a href="#" onclick="goClient(${c.id});return false">View more detail</a></td><td>${fd(l)||'-'}</td><td>${l?days(l)+' days ago':'-'}</td><td><span class="chip ${a[1]}">${a[0]}</span></td><td>${c.rk?esc(c.rk.cat)+(c.rk.score?' ('+c.rk.score+'/28)':''):'-'}</td><td>${c.rk?fd(c.rk.date)+'<br><span class="note">valid till '+fd(till(c))+'</span><br>':''}<span class="chip ${k[1]}">${k[0]}</span></td><td><button data-p="risk.edit" class="s" onclick="revModal([${c.id}])">Mark reviewed</button> <button class="s" onclick="${c.rk?'viewRisk('+c.id+')':'riskModal('+c.id+')'}">${c.rk?'View risk profile':'Start risk profiling'}</button></td></tr>`}).join('')});
  $('rt').innerHTML=h||'<tr><td colspan="12" class="note">No clients found.</td></tr>'}
 function delRev(id,i){const c=C.find(x=>x.id==id);c.rv.splice(i,1);drawRev();revModal([id])}
 function goClient(id){const c=C.find(x=>x.id==id);tab(1);$('cq').value=c.pan;drawClients();window.scrollTo(0,0)}
 function revModal(ids){const one=ids.length==1?C.find(x=>x.id==ids[0]):null;
- openM(`<h3>Portfolio review - ${one?esc(one.n):ids.length+' family members'}</h3><div class="g"><div><label>Review date</label><input type="date" id="rd" value="${today()}"></div></div><br><label>Note (optional)</label><textarea id="rn" rows="3"></textarea><br><button class="p" onclick="saveRev([${ids}])">Save</button> <button class="s" onclick="closeM()">Cancel</button>`+(one&&(one.rv||[]).length?`<h3 style="margin-top:14px">History</h3>`+one.rv.map((r,i)=>({r,i})).sort((a,b)=>b.r.date.localeCompare(a.r.date)).map(({r,i})=>`<div class="note">${fd(r.date)} - ${esc(r.note||'Reviewed')} <a href="#" onclick="delRev(${one.id},${i});return false">remove</a></div>`).join(''):''))}
+ openM(`<h3>Portfolio review - ${one?esc(one.n):ids.length+' family members'}</h3><div class="g"><div><label>Review date</label><input type="date" id="rd" value="${today()}"></div></div><br><label>Note (optional)</label><textarea id="rn" rows="3"></textarea><br><button class="p" onclick="saveRev([${ids}])">Save</button> <button class="s" onclick="closeM()">Cancel</button>`+(one&&(one.rv||[]).length?`<h3 style="margin-top:14px">History</h3>`+one.rv.map((r,i)=>({r,i})).sort((a,b)=>b.r.date.localeCompare(a.r.date)).map(({r,i})=>`<div class="note">${fd(r.date)} - ${esc(r.note||'Reviewed')} <a data-p="risk.edit" href="#" onclick="delRev(${one.id},${i});return false">remove</a></div>`).join(''):''))}
 function saveRev(ids){const d=$('rd').value,n=$('rn').value.trim();if(!d)return alert('Choose a date.');
  ids.forEach(i=>{const c=C.find(x=>x.id==i);(c.rv=c.rv||[]).push({date:d,note:n})});closeM();drawRev();toast('Review recorded')}
 const RQ=[['Your age group',['Above 60','46 to 60','31 to 45','Up to 30']],['How long can you stay invested?',['Less than 1 year','1 to 3 years','3 to 7 years','More than 7 years']],['Main purpose of investing',['Protect my money','Regular income','Balanced growth','Maximum growth']],['If your investment falls 20% in a year, you would',['Sell everything','Sell a part','Hold and wait','Invest more']],['Your income is',['Uncertain','Somewhat stable','Stable','Very stable, with other savings']],['Your investing experience',['None','Only FD or insurance','Mutual funds','Mutual funds and shares']],['What matters more to you',['No loss, fixed return','Small ups and downs, slightly better than FD','Higher return, moderate ups and downs','Highest return, can accept big falls']]];
@@ -322,7 +321,7 @@ function savePhys(id){const c=C.find(x=>x.id==id),f=$('pfl').files[0];if(!f)retu
  addFile({c:id,f:0,t:'Risk Profile',name:f.name,mime:f.type,date:today()},f).then(d=>{c.rk={score:'',cat,date:today(),ans:[],vm,mode:'Physical',doc:d.id};closeM();drawRev();toast('Risk profile saved in client folder')},e=>alert('Could not save the file: '+e))}
 function viewRisk(id){const c=C.find(x=>x.id==id),d=D.find(x=>x.id==c.rk.doc);
  if(!d)return alert('Risk profile file not found in the client folder.');
- show([d],`<button class="p" onclick="riskModal(${id})">Redo risk profiling</button> `)}
+ show([d],`<button data-p="risk.edit" class="p" onclick="riskModal(${id})">Redo risk profiling</button> `)}
 function digitalForm(id){const c=C.find(x=>x.id==id),a=(c.rk&&c.rk.ans)||[];
  openM(`<h3>Risk profiling - ${esc(c.n)}</h3>`+RQ.map((q,i)=>`<div style="margin-bottom:10px"><label>${i+1}. ${q[0]}</label>`+q[1].map((o,j)=>`<div><label style="font-weight:normal;color:#1d2433;font-size:14px"><input type="radio" name="q${i}" value="${j+1}" ${a[i]==j+1?'checked':''} style="width:auto"> ${o}</label></div>`).join('')+'</div>').join('')+`<div style="max-width:240px;margin-bottom:10px">${valSel()}</div><button class="p" onclick="saveRisk(${id})">Submit risk profile</button> <button class="s" onclick="closeM()">Cancel</button>`)}
 function saveRisk(id){const c=C.find(x=>x.id==id),ans=RQ.map((q,i)=>{const r=document.querySelector(`input[name=q${i}]:checked`);return r?+r.value:0});
@@ -352,10 +351,10 @@ function drawEC(){
  $('ck').innerHTML=[['Clients',base.length,''],['Overdue tasks',base.filter(od).length,'t'],['Review due',base.filter(c=>rvSt(c)[1]=='bad').length,'r'],['Risk profile pending',base.filter(c=>rkSt(c)[1]=='bad').length,'k'],['Birthday today',base.filter(bd).length,'b']].map(x=>`<div onclick="$('cf').value='${x[2]}';drawCM()">${x[0]}<b>${x[1]}</b></div>`).join('');
  const L=base.filter(c=>(!q||[c.g,c.h,c.n,c.pan,c.mo,c.em].join(' ').toLowerCase().includes(q))&&(!f||(f=='t'&&od(c))||(f=='r'&&rvSt(c)[1]=='bad')||(f=='k'&&rkSt(c)[1]=='bad')||(f=='b'&&bd(c))));
  let h='';[...new Set(L.map(c=>c.g))].forEach(g=>{const m=L.filter(c=>c.g==g);h+=`<tr class="gh"><td colspan="8">📁 ${g} - ${esc(m[0].h)} family</td></tr>`+m.map(c=>{const a=lastA('c',c.id),t=openT('c',c.id)[0],r=rvSt(c),s=rkSt(c);
-  return `<tr><td>${esc(c.n)}${bd(c)?' 🎂':''}</td><td>${esc(c.rm)}</td><td>${esc(c.mo)}</td><td><span class="chip ${r[1]}">${r[0]}</span></td><td><span class="chip ${s[1]}">${c.rk&&s[1]=='ok'?esc(c.rk.cat):s[0]}</span></td><td class="wr">${a?a.type+', '+fd(a.date):'-'}</td><td class="wr">${t?`<span class="${t.due<td?'od':''}">${esc(t.title)} (${fd(t.due)})</span>`:'-'}</td><td style="white-space:nowrap"><button class="s sm" onclick="c360(${c.id})">Open</button> <button class="s sm" title="Log call / meeting" onclick="actForm('c',${c.id})">📞</button> <button class="s sm" title="Add task / reminder" onclick="taskForm('c',${c.id})">📝</button></td></tr>`}).join('')});
+  return `<tr><td>${esc(c.n)}${bd(c)?' 🎂':''}</td><td>${esc(c.rm)}</td><td>${esc(c.mo)}</td><td><span class="chip ${r[1]}">${r[0]}</span></td><td><span class="chip ${s[1]}">${c.rk&&s[1]=='ok'?esc(c.rk.cat):s[0]}</span></td><td class="wr">${a?a.type+', '+fd(a.date):'-'}</td><td class="wr">${t?`<span class="${t.due<td?'od':''}">${esc(t.title)} (${fd(t.due)})</span>`:'-'}</td><td style="white-space:nowrap"><button class="s sm" onclick="c360(${c.id})">Open</button> <button data-p="crm.add" class="s sm" title="Log call / meeting" onclick="actForm('c',${c.id})">📞</button> <button data-p="crm.add" class="s sm" title="Add task / reminder" onclick="taskForm('c',${c.id})">📝</button></td></tr>`}).join('')});
  $('cmt').innerHTML=h||'<tr><td colspan="8" class="note">No clients found.</td></tr>';
  const R=T.filter(t=>!t.done&&who(t.k,t.r)&&(!rm||who(t.k,t.r).rm==rm)).sort((a,b)=>a.due.localeCompare(b.due));
- $('crem').innerHTML=R.map(t=>{const w=who(t.k,t.r);return `<div style="border-bottom:1px solid #dfe7f5;padding:6px 0"><label style="font-weight:normal;color:#1d2433;font-size:14px;display:flex;gap:6px"><input type="checkbox" style="width:auto;margin-top:3px" onchange="doneT(${t.id})"><span><b>${esc(t.title)}</b><br><span class="${t.due<td?'od':'note'}">${t.due<td?'Overdue':t.due==td?'Today':'Due'} ${fd(t.due)}</span> <span class="note">· ${t.k=='c'?'Client':'Lead'}: ${esc(w.n)}</span></span></label></div>`}).join('')||'<p class="note">No pending tasks.</p>'}
+ $('crem').innerHTML=R.map(t=>{const w=who(t.k,t.r);return `<div style="border-bottom:1px solid #dfe7f5;padding:6px 0"><label style="font-weight:normal;color:#1d2433;font-size:14px;display:flex;gap:6px"><input type="checkbox" style="width:auto;margin-top:3px" ${can('crm','edit')?'':'disabled'} onchange="doneT(${t.id})"><span><b>${esc(t.title)}</b><br><span class="${t.due<td?'od':'note'}">${t.due<td?'Overdue':t.due==td?'Today':'Due'} ${fd(t.due)}</span> <span class="note">· ${t.k=='c'?'Client':'Lead'}: ${esc(w.n)}</span></span></label></div>`}).join('')||'<p class="note">No pending tasks.</p>'}
 function doneT(id){T.find(t=>t.id==id).done=true;drawCM();toast('Task marked done')}
 function actForm(k,r){const w=who(k,r);openM(`<h3>Log call / meeting - ${esc(w.n)}</h3><div class="g"><div><label>Type</label><select id="aty"><option>Call</option><option>Meeting</option><option>WhatsApp</option><option>Email</option></select></div><div><label>Date</label><input type="date" id="adt" value="${today()}"></div></div><br><label>Discussion / note</label><textarea id="ant" rows="3"></textarea><br><label><input type="checkbox" id="afu" style="width:auto"> Add follow-up task</label><div class="g" style="margin-top:6px"><div><label>Follow-up date</label><input type="date" id="afd" value="${addD(7)}"></div></div><br><button class="p" onclick="saveAct('${k}',${r})">Save</button> <button class="s" onclick="closeM()">Cancel</button>`)}
 function saveAct(k,r){const d=$('adt').value;if(!d)return alert('Choose a date.');const ty=$('aty').value,fu=$('afu').checked&&$('afd').value;
@@ -370,8 +369,8 @@ function c360(id){const c=C.find(x=>x.id==id),r=rvSt(c),s=rkSt(c),acts=A.filter(
  <div class="g"><div><label>PAN</label>${c.pan}</div><div><label>Mobile</label>${esc(c.mo)}</div><div><label>Email</label>${esc(c.em)}</div><div><label>RM</label>${esc(c.rm)}</div><div><label>DOB / Inc. date</label>${fd(c.dob)||'-'}</div><div><label>Status</label>${c.rs}</div></div>
  <h3 style="margin-top:14px">Review and risk profile</h3>
  <div>Last review: <b>${fd(lastRv(c))||'-'}</b> <span class="chip ${r[1]}">${r[0]}</span> &nbsp; Risk profile: <b>${c.rk?esc(c.rk.cat):'-'}</b> <span class="chip ${s[1]}">${s[0]}</span></div>
- <div class="row" style="margin-top:8px"><button class="s" onclick="revModal([${id}])">Mark reviewed</button><button class="s" onclick="${c.rk?'viewRisk':'riskModal'}(${id})">${c.rk?'View risk profile':'Start risk profiling'}</button><button class="s" onclick="actForm('c',${id})">+ Call/Meeting</button><button class="s" onclick="taskForm('c',${id})">+ Task</button></div>
- <h3 style="margin-top:14px">Tasks and reminders</h3>${ts.map(t=>`<div class="note" style="${t.done?'text-decoration:line-through':''}">${t.done?'✔':'⬜'} ${esc(t.title)} - ${fd(t.due)} ${t.done?'':`<a href="#" onclick="doneT(${t.id});c360(${id});return false">mark done</a>`}</div>`).join('')||'<p class="note">No tasks.</p>'}
+ <div class="row" style="margin-top:8px"><button data-p="risk.edit" class="s" onclick="revModal([${id}])">Mark reviewed</button><button class="s" onclick="${c.rk?'viewRisk':'riskModal'}(${id})">${c.rk?'View risk profile':'Start risk profiling'}</button><button data-p="crm.add" class="s" onclick="actForm('c',${id})">+ Call/Meeting</button><button data-p="crm.add" class="s" onclick="taskForm('c',${id})">+ Task</button></div>
+ <h3 style="margin-top:14px">Tasks and reminders</h3>${ts.map(t=>`<div class="note" style="${t.done?'text-decoration:line-through':''}">${t.done?'✔':'⬜'} ${esc(t.title)} - ${fd(t.due)} ${t.done?'':`<a data-p="crm.edit" href="#" onclick="doneT(${t.id});c360(${id});return false">mark done</a>`}</div>`).join('')||'<p class="note">No tasks.</p>'}
  <h3 style="margin-top:14px">Calls and meetings</h3>${acts.map(a=>`<div class="note"><b>${fd(a.date)} · ${a.type}</b> - ${esc(a.note)}</div>`).join('')||'<p class="note">No calls or meetings logged.</p>'}
  <br><button class="s" onclick="closeM()">Close</button>`)}
 function drawLeads(){
@@ -379,7 +378,7 @@ function drawLeads(){
  $('lk').innerHTML=[['Total leads',base.length],['Open leads',open.length],['Follow-up due',open.filter(l=>l.fu&&l.fu<=td).length],['Won',base.filter(l=>l.stage=='Won').length],['Expected amount (open)',inr(open.reduce((s,l)=>s+(+l.amt||0),0))]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
  $('lst').innerHTML=['',...STG].map(s=>`<button class="${lsf==s?'p':'s'}" onclick="lsf='${s}';drawLeads()">${s||'All'} (${s?base.filter(l=>l.stage==s).length:base.length})</button>`).join('');
  const L=base.filter(l=>(!lsf||l.stage==lsf)&&(!q||[l.n,l.mo,l.em,l.src,l.int,l.note].join(' ').toLowerCase().includes(q)));
- $('lt').innerHTML=L.map(l=>{const a=lastA('l',l.id);return `<tr><td>${esc(l.n)}</td><td>${esc(l.mo)}</td><td>${esc(l.src)}</td><td>${esc(l.int)}</td><td>${l.amt?inr(l.amt):'-'}</td><td>${esc(l.rm)}</td><td><select style="width:auto;background:#fff" onchange="setStage(${l.id},this.value)">${STG.map(s=>`<option ${s==l.stage?'selected':''}>${s}</option>`).join('')}</select></td><td><span class="${l.fu&&l.fu<td&&isOpen(l)?'od':''}">${fd(l.fu)||'-'}</span></td><td>${a?a.type+', '+fd(a.date):'-'}</td><td><button class="s" onclick="actForm('l',${l.id})">+ Call/Meeting</button> <button class="s" onclick="taskForm('l',${l.id})">+ Task</button> <button class="s" onclick="leadForm(${l.id})">Edit</button> ${l.cid?'<span class="chip ok">Converted</span>':`<button class="p" onclick="convert(${l.id})">Convert to client</button>`} <button class="s d" onclick="delLead(${l.id})">Delete</button></td></tr>`}).join('')||'<tr><td colspan="10" class="note">No leads found.</td></tr>'}
+ $('lt').innerHTML=L.map(l=>{const a=lastA('l',l.id);return `<tr><td>${esc(l.n)}</td><td>${esc(l.mo)}</td><td>${esc(l.src)}</td><td>${esc(l.int)}</td><td>${l.amt?inr(l.amt):'-'}</td><td>${esc(l.rm)}</td><td><select style="width:auto;background:#fff" ${can('crm','edit')?'':'disabled'} onchange="setStage(${l.id},this.value)">${STG.map(s=>`<option ${s==l.stage?'selected':''}>${s}</option>`).join('')}</select></td><td><span class="${l.fu&&l.fu<td&&isOpen(l)?'od':''}">${fd(l.fu)||'-'}</span></td><td>${a?a.type+', '+fd(a.date):'-'}</td><td><button data-p="crm.add" class="s" onclick="actForm('l',${l.id})">+ Call/Meeting</button> <button data-p="crm.add" class="s" onclick="taskForm('l',${l.id})">+ Task</button> <button data-p="crm.edit" class="s" onclick="leadForm(${l.id})">Edit</button> ${l.cid?'<span class="chip ok">Converted</span>':`<button data-p="clients.add" class="p" onclick="convert(${l.id})">Convert to client</button>`} <button data-p="crm.delete" class="s d" onclick="delLead(${l.id})">Delete</button></td></tr>`}).join('')||'<tr><td colspan="10" class="note">No leads found.</td></tr>'}
 function leadForm(id){const l=id?LD.find(x=>x.id==id):{n:'',mo:'',em:'',src:'Referral',int:'SIP',amt:'',rm:'',stage:'New',fu:addD(3),note:''};
  const f=(lb,i,v,x='')=>`<div><label>${lb}</label><input id="${i}" value="${esc(v)}" ${x}></div>`,sl=(lb,i,o,v)=>`<div><label>${lb}</label><select id="${i}">${o.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('')}</select></div>`;
  openM(`<h3>${id?'Edit lead':'Add lead'}</h3><div class="g">`+f('Name','ln',l.n)+f('Mobile','lm',l.mo,'maxlength="10"')+f('Email','le',l.em)+sl('Source','ls',['Referral','Walk-in','Website','Social media','Seminar','Cold call','Other'],l.src)+sl('Interested in','li',['SIP','Lumpsum','SWP','Insurance','Tax saving','Retirement','Child education','Other'],l.int)+f('Expected amount (₹)','la',l.amt,'type="number" min="0"')+f('RM','lr',l.rm)+sl('Stage','lg',STG,l.stage)+f('Next follow-up','lf',l.fu,'type="date"')+`</div><br><label>Notes</label><textarea id="lno" rows="3">${esc(l.note)}</textarea><br><button class="p" onclick="saveLead(${id||0})">${id?'Update':'Save'} lead</button> <button class="s" onclick="closeM()">Cancel</button>`)}
@@ -400,10 +399,10 @@ function drawCOB(){save();
  $('cbm').innerHTML='<option value="">All months</option>'+ms.map(m=>`<option value="${m}" ${m==mo?'selected':''}>${new Date(m+'-01T00:00').toLocaleString('en-IN',{month:'short',year:'numeric'})}</option>`).join('');
  const L=CB.filter(b=>{const c=C.find(x=>x.id==b.c);return c&&(!mo||b.dt.startsWith(mo))&&(!q||[c.n,c.pan,c.g,c.h,c.rm,b.sch,b.fo,b.arn].join(' ').toLowerCase().includes(q))}).sort((a,b)=>b.dt.localeCompare(a.dt)||b.id-a.id);
  $('cbk').innerHTML=[['Entries',L.length],['Clients',new Set(L.map(b=>b.c)).size],['Amount moved to us',inr(L.reduce((s,b)=>s+(+b.amt||0),0))]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');
- $('cbt').innerHTML=L.map(b=>{const c=C.find(x=>x.id==b.c);return `<tr><td>${fd(b.dt)}</td><td>${esc(c.n)}<br><span class="note">${c.pan}</span></td><td>${c.g} - ${esc(c.h)}</td><td class="wr" style="min-width:220px">${esc(b.sch)}</td><td>${esc(b.fo)}</td><td>${inr(b.amt)}</td><td>${esc(b.arn)}</td><td>${esc(c.rm)}</td><td style="white-space:nowrap"><button class="s sm" onclick="cobEdit(${b.id})">Edit</button> <button class="s sm d" onclick="cobDel(${b.id})">Delete</button></td></tr>`}).join('')||'<tr><td colspan="9" class="note">No entries yet. Click + New COB entry.</td></tr>';
+ $('cbt').innerHTML=L.map(b=>{const c=C.find(x=>x.id==b.c);return `<tr><td>${fd(b.dt)}</td><td>${esc(c.n)}<br><span class="note">${c.pan}</span></td><td>${c.g} - ${esc(c.h)}</td><td class="wr" style="min-width:220px">${esc(b.sch)}</td><td>${esc(b.fo)}</td><td>${inr(b.amt)}</td><td>${esc(b.arn)}</td><td>${esc(c.rm)}</td><td style="white-space:nowrap"><button data-p="cob.edit" class="s sm" onclick="cobEdit(${b.id})">Edit</button> <button data-p="cob.delete" class="s sm d" onclick="cobDel(${b.id})">Delete</button></td></tr>`}).join('')||'<tr><td colspan="9" class="note">No entries yet. Click + New COB entry.</td></tr>';
 }
 function cobStart(){openM(`<h3>New change of broker entry</h3><p class="note">Is this an existing client or a new client?</p><div class="row"><button class="p" onclick="cobPick()">👥 Existing client</button><button class="s" onclick="cobNew()">➕ New client (onboard first)</button></div><br><button class="s" onclick="closeM()">Cancel</button>`)}
-function cobPick(){openM(`<h3>Select existing client</h3><input id="cps" class="w" placeholder="Search name, PAN or group..." oninput="cobOpts()" autocomplete="off"><br><br><select id="cpc" size="8" style="background:#fff;height:auto" ondblclick="cobGo()"></select><br><br><button class="p" onclick="cobGo()">Next</button> <button class="s" onclick="cobStart()">Back</button>`);cobOpts();$('cps').focus()}
+function cobPick(){openM(`<h3>Select existing client</h3><input id="cps" class="w" placeholder="Search name, PAN or group..." oninput="cobOpts()" autocomplete="off"><br><br><select id="cpc" size="8" style="background:#fff;height:auto" ondblclick="cobGo()"></select><br><br><button class="p" onclick="cobGo()">Next</button> <button data-p="cob.add" class="s" onclick="cobStart()">Back</button>`);cobOpts();$('cps').focus()}
 function cobOpts(){const q=$('cps').value.trim().toLowerCase(),L=C.filter(c=>!q||[c.n,c.pan,c.g,c.h].join(' ').toLowerCase().includes(q));$('cpc').innerHTML=L.map((c,i)=>`<option value="${c.id}" ${i==0?'selected':''}>${esc(c.n)} (${c.pan}) - ${c.g} ${esc(c.h)}</option>`).join('')||'<option disabled>No client found</option>'}
 function cobGo(){const v=+$('cpc').value;if(!v)return alert('Select a client.');cobForm(v)}
 function cobNew(){clientForm(0,{});afterOnb=id=>{toast('Client onboarded. Now enter the scheme details.');cobForm(id)}}
@@ -435,12 +434,12 @@ let CR=defCR(),AL=defAL();
 const fm=m=>new Date(m+'-01T00:00').toLocaleString('en-IN',{month:'short',year:'numeric'});
 const nextM=m=>{const d=new Date(m+'-01T00:00');d.setMonth(d.getMonth()+1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
 const CALLC={Add:'ok',Continue:'ok',Hold:'',Exit:'bad'};
-function drawRA(){save();$('rtabs').innerHTML=['Monthly Calls','Selection Criteria','Fund Allocation','Scheme Selection'].map((t,i)=>`<button class="${rtab==i+1?'p':'s'}" onclick="rtab=${i+1};drawRA()">${t}</button>`).join('');[raCalls,raCrit,raAlloc,raSel][rtab-1]()}
+function drawRA(){save();$('rtabs').innerHTML=['Monthly Calls','Selection Criteria','Fund Allocation','Scheme Selection'].map((t,i)=>`<button class="${rtab==i+1?'p':'s'}" onclick="rtab=${i+1};drawRA()">${t}</button>`).join('');[raCalls,raCrit,raAlloc,raSel][rtab-1]();if(!can('research','edit')&&(rtab==2||rtab==3))$('ra').querySelectorAll('input').forEach(i=>i.disabled=true)}
 function raCalls(){const ms=[...new Set([today().slice(0,7),...RC.map(c=>c.m)])].sort().reverse();if(!ms.includes(raM))raM=ms.find(m=>RC.some(c=>c.m==m))||ms[0];
  const L=RC.filter(c=>c.m==raM&&(!raP||c.rp.includes(raP))&&(!raB||bkOf(c.cat)==raB)),opt=(a,v,all)=>`<option value="">${all}</option>`+a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
  const cats=[...new Set(L.map(c=>c.cat))].sort((a,b)=>ALLC.indexOf(a)-ALLC.indexOf(b));
- $('ra').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><div class="row"><div style="width:150px"><label>Month</label><select onchange="raM=this.value;drawRA()" style="background:#fff">${ms.map(m=>`<option value="${m}" ${m==raM?'selected':''}>${fm(m)}</option>`).join('')}</select></div><div style="width:210px"><label>Risk profile</label><select onchange="raP=this.value;drawRA()" style="background:#fff">${opt(PROF,raP,'All profiles')}</select></div><div style="width:140px"><label>Asset class</label><select onchange="raB=this.value;drawRA()" style="background:#fff">${opt(Object.keys(BK),raB,'All')}</select></div></div><div class="row"><button class="p" onclick="callForm()">+ Publish call</button><button class="s" onclick="carry()">Carry forward to ${fm(nextM(raM))}</button><button class="s" onclick="expRC()">⬇ Export</button></div></div></div>
- <div class="card"><div class="tw"><table><thead><tr><th>Scheme</th><th>Call</th><th>Suitable for</th><th>Reason</th><th>By</th><th></th></tr></thead><tbody>`+(cats.map(ct=>`<tr class="gh"><td colspan="6">${bkOf(ct)} - ${ct}</td></tr>`+L.filter(c=>c.cat==ct).map(c=>`<tr><td>${esc(c.sch)}</td><td><span class="chip ${CALLC[c.call]}">${c.call}</span></td><td class="a">${c.rp.map(p=>`<span class="chip">${p}</span>`).join('')}</td><td class="wr">${esc(c.why)}</td><td>${esc(c.by)}<br><span class="note">${fd(c.dt)}</span></td><td style="white-space:nowrap"><button class="s sm" onclick="callForm(${c.id})">Edit</button> <button class="s sm d" onclick="delCall(${c.id})">Delete</button></td></tr>`).join('')).join('')||`<tr><td colspan="6" class="note">No calls for ${fm(raM)} yet. Click + Publish call or carry forward.</td></tr>`)+`</tbody></table></div><p class="note">Add = add to shortlist · Continue = keep in shortlist · Hold = no fresh money · Exit = remove from shortlist</p></div>`}
+ $('ra').innerHTML=`<div class="card"><div class="row" style="justify-content:space-between"><div class="row"><div style="width:150px"><label>Month</label><select onchange="raM=this.value;drawRA()" style="background:#fff">${ms.map(m=>`<option value="${m}" ${m==raM?'selected':''}>${fm(m)}</option>`).join('')}</select></div><div style="width:210px"><label>Risk profile</label><select onchange="raP=this.value;drawRA()" style="background:#fff">${opt(PROF,raP,'All profiles')}</select></div><div style="width:140px"><label>Asset class</label><select onchange="raB=this.value;drawRA()" style="background:#fff">${opt(Object.keys(BK),raB,'All')}</select></div></div><div class="row"><button data-p="research.add" class="p" onclick="callForm()">+ Publish call</button><button data-p="research.add" class="s" onclick="carry()">Carry forward to ${fm(nextM(raM))}</button><button class="s" onclick="expRC()">⬇ Export</button></div></div></div>
+ <div class="card"><div class="tw"><table><thead><tr><th>Scheme</th><th>Call</th><th>Suitable for</th><th>Reason</th><th>By</th><th></th></tr></thead><tbody>`+(cats.map(ct=>`<tr class="gh"><td colspan="6">${bkOf(ct)} - ${ct}</td></tr>`+L.filter(c=>c.cat==ct).map(c=>`<tr><td>${esc(c.sch)}</td><td><span class="chip ${CALLC[c.call]}">${c.call}</span></td><td class="a">${c.rp.map(p=>`<span class="chip">${p}</span>`).join('')}</td><td class="wr">${esc(c.why)}</td><td>${esc(c.by)}<br><span class="note">${fd(c.dt)}</span></td><td style="white-space:nowrap"><button data-p="research.edit" class="s sm" onclick="callForm(${c.id})">Edit</button> <button data-p="research.delete" class="s sm d" onclick="delCall(${c.id})">Delete</button></td></tr>`).join('')).join('')||`<tr><td colspan="6" class="note">No calls for ${fm(raM)} yet. Click + Publish call or carry forward.</td></tr>`)+`</tbody></table></div><p class="note">Add = add to shortlist · Continue = keep in shortlist · Hold = no fresh money · Exit = remove from shortlist</p></div>`}
 function callForm(id){const c=id?RC.find(x=>x.id==id):{m:raM||today().slice(0,7),cat:'Flexi Cap',sch:'',call:'Add',rp:[],why:'',by:''};
  openM(`<h3>${id?'Edit call':'Publish monthly call'}</h3><div class="g"><div><label>Month</label><input type="month" id="clm" value="${c.m}"></div><div><label>Category</label><select id="clc">${Object.keys(BK).map(b=>`<optgroup label="${b}">${BK[b].map(x=>`<option ${x==c.cat?'selected':''}>${x}</option>`).join('')}</optgroup>`).join('')}</select></div><div style="grid-column:1/-1"><label>Scheme name (full name)</label><input id="cls" value="${esc(c.sch)}"></div><div><label>Call</label><select id="clk">${['Add','Continue','Hold','Exit'].map(x=>`<option ${x==c.call?'selected':''}>${x}</option>`).join('')}</select></div><div><label>Published by</label><input id="clb" value="${esc(c.by)}"></div></div><br><label>Suitable for risk profiles</label><div>${PROF.map(p=>`<label style="font-weight:normal;color:#1d2433;font-size:14px;display:inline-block;margin-right:12px"><input type="checkbox" class="crp" value="${p}" ${c.rp.includes(p)?'checked':''} style="width:auto"> ${p}</label>`).join('')}</div><br><label>Reason / research note</label><textarea id="clw" rows="3">${esc(c.why)}</textarea><br><button class="p" onclick="saveCall(${id||0})">${id?'Update':'Publish'}</button> <button class="s" onclick="closeM()">Cancel</button>`)}
 function saveCall(id){const o={m:$('clm').value,cat:$('clc').value,sch:$('cls').value.trim(),call:$('clk').value,by:$('clb').value.trim(),rp:[...document.querySelectorAll('.crp:checked')].map(x=>x.value),why:$('clw').value.trim(),dt:today()};
@@ -454,20 +453,20 @@ function expRC(){if(need())return;const ws=XLSX.utils.aoa_to_sheet([['Month','As
  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Monthly Calls');XLSX.writeFile(wb,'Monthly_Calls.xlsx')}
 function raCrit(){const tot=CR.reduce((s,c)=>s+(+c.w||0),0);
  $('ra').innerHTML=`<div class="card"><h3>Scheme selection process</h3><ol style="margin:0;padding-left:20px;line-height:1.8"><li>Check the client has a valid risk profile and the portfolio review is up to date.</li><li>Split the amount into Equity, Hybrid and Debt as per the Fund Allocation table for that risk profile.</li><li>Pick schemes only from this month's calls marked Add or Continue for that risk profile.</li><li>Shortlisted schemes are checked by the research team on the criteria below.</li><li>Save the selection to the client folder and take client consent before the transaction.</li></ol></div>
- <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Fund selection criteria</h3><span class="chip ${tot==100?'ok':'bad'}">Total weight: ${tot}%</span></div><br><div class="tw"><table><thead><tr><th>Criteria</th><th>Weight %</th><th>What we check</th><th></th></tr></thead><tbody>${CR.map((c,i)=>`<tr><td style="min-width:180px"><input value="${esc(c.n)}" onchange="CR[${i}].n=this.value;save()"></td><td style="width:100px"><input type="number" min="0" max="100" value="${c.w}" onchange="CR[${i}].w=+this.value;drawRA()"></td><td style="min-width:280px;white-space:normal"><input value="${esc(c.d)}" onchange="CR[${i}].d=this.value;save()"></td><td><button class="s sm d" onclick="CR.splice(${i},1);drawRA()">Remove</button></td></tr>`).join('')}</tbody></table></div><br><button class="s" onclick="CR.push({n:'New criteria',w:0,d:''});drawRA()">+ Add criteria</button> <span class="note">Weights should total 100%.</span></div>`}
+ <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">Fund selection criteria</h3><span class="chip ${tot==100?'ok':'bad'}">Total weight: ${tot}%</span></div><br><div class="tw"><table><thead><tr><th>Criteria</th><th>Weight %</th><th>What we check</th><th></th></tr></thead><tbody>${CR.map((c,i)=>`<tr><td style="min-width:180px"><input value="${esc(c.n)}" onchange="CR[${i}].n=this.value;save()"></td><td style="width:100px"><input type="number" min="0" max="100" value="${c.w}" onchange="CR[${i}].w=+this.value;drawRA()"></td><td style="min-width:280px;white-space:normal"><input value="${esc(c.d)}" onchange="CR[${i}].d=this.value;save()"></td><td><button data-p="research.edit" class="s sm d" onclick="CR.splice(${i},1);drawRA()">Remove</button></td></tr>`).join('')}</tbody></table></div><br><button data-p="research.edit" class="s" onclick="CR.push({n:'New criteria',w:0,d:''});drawRA()">+ Add criteria</button> <span class="note">Weights should total 100%.</span></div>`}
 function raAlloc(){$('ra').innerHTML=`<div class="card"><h3>Fund allocation by risk profile</h3><div class="tw"><table><thead><tr><th>Risk profile</th><th>Equity %</th><th>Hybrid %</th><th>Debt %</th><th>Total</th><th>Equity guidance</th></tr></thead><tbody>${PROF.map(p=>{const a=AL[p],t=a[0]+a[1]+a[2];return `<tr><td><b>${p}</b></td>${[0,1,2].map(i=>`<td style="width:95px"><input type="number" min="0" max="100" value="${a[i]}" onchange="AL['${p}'][${i}]=+this.value;drawRA()"></td>`).join('')}<td><span class="chip ${t==100?'ok':'bad'}">${t}%</span></td><td style="min-width:220px"><input value="${esc(a[3])}" onchange="AL['${p}'][3]=this.value;save()"></td></tr>`}).join('')}</tbody></table></div><p class="note">Yellow cells can be edited. Each row should total 100%.</p></div>`}
 function raSel(){const c=C.find(x=>x.id==raC),m=[...new Set(RC.map(x=>x.m))].sort().pop();
  let h=`<div class="card"><div class="row"><div style="width:280px"><label>Client</label><select onchange="raC=+this.value;drawRA()" style="background:#fff"><option value="0">Select client</option>${C.map(x=>`<option value="${x.id}" ${x.id==raC?'selected':''}>${esc(x.n)} (${x.pan})</option>`).join('')}</select></div><div style="width:180px"><label>Amount (₹)</label><input type="number" min="0" value="${raAmt}" onchange="raAmt=+this.value;drawRA()"></div></div></div>`;
  if(!c){$('ra').innerHTML=h+'<p class="note">Select a client to start.</p>';return}
  const s=rkSt(c),r=rvSt(c);
  h+=`<div class="card">Risk profile: <b>${c.rk?esc(c.rk.cat):'-'}</b> <span class="chip ${s[1]}">${s[0]}</span> &nbsp; Review: <span class="chip ${r[1]}">${r[0]}</span>${m?` &nbsp; Calls used: <b>${fm(m)}</b>`:''}</div>`;
- if(s[1]!='ok'){$('ra').innerHTML=h+`<div class="card"><p class="od">Risk profile is ${s[0].toLowerCase()}. Complete risk profiling before selecting schemes.</p><button class="p" onclick="riskModal(${c.id})">Start risk profiling</button></div>`;return}
+ if(s[1]!='ok'){$('ra').innerHTML=h+`<div class="card"><p class="od">Risk profile is ${s[0].toLowerCase()}. Complete risk profiling before selecting schemes.</p><button data-p="risk.edit" class="p" onclick="riskModal(${c.id})">Start risk profiling</button></div>`;return}
  const a=AL[c.rk.cat];
  h+=`<div class="card"><h3>Allocation for ${esc(c.rk.cat)}</h3>`+Object.keys(BK).map((b,i)=>{const amt=Math.round(raAmt*a[i]/100),L=RC.filter(x=>x.m==m&&bkOf(x.cat)==b&&['Add','Continue'].includes(x.call)&&x.rp.includes(c.rk.cat));
   return `<div style="margin:10px 0"><b>${b}: ${a[i]}% = ${inr(amt)}</b>${a[i]&&!L.length?' <span class="od">No calls for this profile this month</span>':''}${L.map(x=>`<div><label style="font-weight:normal;color:#1d2433;font-size:14px"><input type="checkbox" class="sx" data-b="${b}" data-id="${x.id}" style="width:auto" onchange="selSum()"> ${esc(x.sch)} <span class="note">(${x.cat})</span></label></div>`).join('')}</div>`}).join('')+`<div id="ssum"></div></div>`;
  $('ra').innerHTML=h;selSum()}
 function selPicks(){const c=C.find(x=>x.id==raC),a=AL[c.rk.cat],P=[];Object.keys(BK).forEach((b,i)=>{const ch=[...document.querySelectorAll(`.sx[data-b="${b}"]:checked`)];ch.forEach(x=>P.push({b,sch:RC.find(r=>r.id==+x.dataset.id).sch,amt:Math.round(raAmt*a[i]/100/ch.length)}))});return P}
-function selSum(){const P=selPicks();$('ssum').innerHTML=P.length?`<h3 style="margin-top:14px">Selected schemes</h3><div class="tw"><table><thead><tr><th>Asset class</th><th>Scheme</th><th>Amount</th></tr></thead><tbody>${P.map(p=>`<tr><td>${p.b}</td><td>${esc(p.sch)}</td><td>${inr(p.amt)}</td></tr>`).join('')}<tr class="gh"><td colspan="2">Total</td><td>${inr(P.reduce((s,p)=>s+p.amt,0))}</td></tr></tbody></table></div><br><button class="p" onclick="saveSel()">Save selection to client folder</button>`:'<p class="note">Tick schemes above. The amount of each asset class is split equally between the ticked schemes.</p>'}
+function selSum(){const P=selPicks();$('ssum').innerHTML=P.length?`<h3 style="margin-top:14px">Selected schemes</h3><div class="tw"><table><thead><tr><th>Asset class</th><th>Scheme</th><th>Amount</th></tr></thead><tbody>${P.map(p=>`<tr><td>${p.b}</td><td>${esc(p.sch)}</td><td>${inr(p.amt)}</td></tr>`).join('')}<tr class="gh"><td colspan="2">Total</td><td>${inr(P.reduce((s,p)=>s+p.amt,0))}</td></tr></tbody></table></div><br><button data-p="research.add" class="p" onclick="saveSel()">Save selection to client folder</button>`:'<p class="note">Tick schemes above. The amount of each asset class is split equally between the ticked schemes.</p>'}
 function saveSel(){const c=C.find(x=>x.id==raC),P=selPicks(),t=today();
  const h='<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:Calibri,Arial;padding:20px"><h2>Scheme Selection - '+esc(c.n)+'</h2><p>PAN: '+c.pan+' | Risk profile: '+esc(c.rk.cat)+' | Date: '+fd(t)+' | RM: '+esc(c.rm)+'</p><table border="1" cellpadding="6" style="border-collapse:collapse"><tr><th>Asset class</th><th>Scheme</th><th>Amount</th></tr>'+P.map(p=>'<tr><td>'+p.b+'</td><td>'+esc(p.sch)+'</td><td>'+inr(p.amt)+'</td></tr>').join('')+'</table><p style="font-size:12px;color:#555">Mutual fund investments are subject to market risks. Read all scheme related documents carefully. Past performance may or may not be sustained in future.</p></body></html>';
  addFile({c:c.id,f:0,t:'Scheme Selection',name:`Scheme_Selection_${c.n.replace(/ /g,'_')}_${t}.html`,mime:'text/html',date:t},htmlBlob(h)).then(()=>{
@@ -492,6 +491,7 @@ async function sample(){const P=[],c1=[];
  LD.forEach(l=>{if(l.n=='Priya Desai')A.push({id:newId(),k:'l',r:l.id,type:'Call',date:'2026-11-06',note:'Intro call done'})});
  ['2026-10','2026-11'].forEach(m=>[['Large Cap','Sample Bluechip Fund - Direct Plan - Growth','Continue',[0,1,2,3],'Steady record and low cost'],['Flexi Cap','Sample Flexi Cap Fund - Direct Plan - Growth',m=='2026-11'?'Add':'Continue',[1,2,3,4],'Consistent returns against benchmark'],['Mid Cap','Sample Midcap Opportunities Fund - Direct Plan - Growth','Add',[3,4],'Good fall protection for a mid cap fund'],['Small Cap','Sample Smallcap Fund - Direct Plan - Growth','Hold',[4],'Valuations high, no fresh money for now'],['Index','Sample Nifty 50 Index Fund - Direct Plan - Growth','Continue',[0,1,2,3,4],'Low cost core holding'],['Balanced Advantage','Sample Balanced Advantage Fund - Direct Plan - Growth','Add',[0,1,2,3],'Adjusts equity share with market levels'],['Multi Asset','Sample Multi Asset Allocation Fund - Direct Plan - Growth','Continue',[2,3,4],'Spread across equity, debt and gold'],['Liquid','Sample Liquid Fund - Direct Plan - Growth','Continue',[0,1,2,3,4],'For parking short term money'],['Short Duration','Sample Short Duration Fund - Direct Plan - Growth','Continue',[0,1,2,3],'Good quality bonds, low ups and downs'],['Corporate Bond','Sample Corporate Bond Fund - Direct Plan - Growth','Add',[0,1,2],'High rated bonds only']].forEach(x=>RC.push({id:newId(),m,cat:x[0],sch:x[1],call:x[2],rp:x[3].map(i=>PROF[i]),why:x[4],by:'Research Team',dt:m+'-01'})));
  CB.push({id:newId(),c:C[0].id,sch:'Sample Flexi Cap Fund - Regular Plan - Growth',fo:'1234567/89',amt:250000,arn:'ARN-11111',dt:'2026-11-12'},{id:newId(),c:C[2].id,sch:'Sample Liquid Fund - Regular Plan - Growth',fo:'9876543',amt:100000,arn:'ARN-22222',dt:'2026-12-02'});
+ const sc={id:newId(),p:0,n:'Compliance',at:today()};SF.push(sc,{id:newId(),p:0,n:'Forms & Formats',at:today()},{id:newId(),p:sc.id,n:'AMFI Circulars',at:today()});
  await Promise.all(P)}
 
-</script><script src="store.js"></script></body></html>
+</script><script src="access.js"></script><script src="dms.js"></script><script src="store.js"></script></body></html>
