@@ -25,7 +25,7 @@ function allowedTab(n) { return n == 0 || (n == 8 ? isAdmin() : can(TABMOD[n], '
 
 // ---- Home dashboard (everyone sees only what they are allowed)
 function drawHome() {
-  save(); drawPins();
+  save();
   const td = today(), card = (label, val, go, warn) => `<div onclick="${go}" ${warn ? 'style="border-left-color:#b3261e"' : ''}>${label}<b ${warn ? 'class="od"' : ''}>${val}</b></div>`;
   let h = '';
   if (can('clients', 'view')) h += card('Clients', C.length, 'tab(1)') + card('Families / groups', new Set(C.map(c => c.g)).size, 'tab(1)');

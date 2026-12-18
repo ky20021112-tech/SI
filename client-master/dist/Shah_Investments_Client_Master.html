@@ -105,7 +105,6 @@ window.SI_CONFIG = {
 <main>
 <section id="s0">
 <div class="card row" style="justify-content:space-between;align-items:center"><div><h3 style="margin:0">Welcome, <span id="hname"></span></h3><span class="note" id="hrole"></span></div></div>
-<div class="card"><div class="pinbar"></div></div>
 <div class="kp" id="hk"></div>
 <div class="card" id="htasks"></div>
 </section>
@@ -162,7 +161,6 @@ window.SI_CONFIG = {
 <span class="note" id="sicnt"></span></div>
 <div class="dz" data-p="docs.add">⬇ Drag and drop files here to upload into this folder</div>
 <div class="tw"><table><thead><tr><th></th><th>Name</th><th>Type</th><th>Size / items</th><th>Date</th><th></th></tr></thead><tbody id="sit"></tbody></table></div>
-<p class="note">Double-click a folder to open it. You can also drop files on a folder in the left panel.</p>
 </div>
 <div id="vbin" style="display:none">
 <h3>🗑 Recycle Bin</h3>
@@ -560,7 +558,7 @@ function allowedTab(n) { return n == 0 || (n == 8 ? isAdmin() : can(TABMOD[n], '
 
 // ---- Home dashboard (everyone sees only what they are allowed)
 function drawHome() {
-  save(); drawPins();
+  save();
   const td = today(), card = (label, val, go, warn) => `<div onclick="${go}" ${warn ? 'style="border-left-color:#b3261e"' : ''}>${label}<b ${warn ? 'class="od"' : ''}>${val}</b></div>`;
   let h = '';
   if (can('clients', 'view')) h += card('Clients', C.length, 'tab(1)') + card('Families / groups', new Set(C.map(c => c.g)).size, 'tab(1)');
