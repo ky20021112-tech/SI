@@ -27,6 +27,7 @@ const TB = [
   { name: 'activities', get: () => A, set: v => A = v, spec: [['id', 'id', 'i'], ['k', 'kind', 's'], ['r', 'ref_id', 'i'], ['type', 'act_type', 's'], ['date', 'act_date', 'd'], ['note', 'note', 's']] },
   { name: 'tasks', get: () => T, set: v => T = v, spec: [['id', 'id', 'i'], ['k', 'kind', 's'], ['r', 'ref_id', 'i'], ['title', 'title', 's'], ['due', 'due_date', 'd'], ['done', 'done', 'b']] },
   { name: 'cob_entries', get: () => CB, set: v => CB = v, spec: [['id', 'id', 'i'], ['c', 'client_id', 'i'], ['sch', 'scheme', 's'], ['fo', 'folio', 's'], ['amt', 'amount', 'n'], ['arn', 'arn', 's'], ['dt', 'cob_date', 'd'], ['dn', 'done_date', 'd'], ['un', 'units', 'n']] },
+  { name: 'txn_entries', get: () => TX, set: v => TX = v, spec: [['id', 'id', 'i'], ['c', 'client_id', 'i'], ['k', 'kind', 's'], ['ty', 'txn_type', 's'], ['sd', 'sub_date', 'd'], ['fo', 'folio', 's'], ['sch', 'scheme', 's'], ['tg', 'target_scheme', 's'], ['amt', 'amount', 'n'], ['un', 'units', 'n'], ['st', 'status', 's'], ['dn', 'done_date', 'd'], ['rm', 'remark', 's']] },
   { name: 'research_calls', get: () => RC, set: v => RC = v, spec: [['id', 'id', 'i'], ['m', 'month', 's'], ['cat', 'category', 's'], ['sch', 'scheme', 's'], ['call', 'call_type', 's'], ['rp', 'risk_profiles', 'j', []], ['why', 'reason', 's'], ['by', 'published_by', 's'], ['dt', 'published_on', 'd']] },
   { name: 'pins', get: () => PN, set: v => PN = v, spec: [['id', 'id', 'i'], ['kind', 'kind', 's'], ['ref', 'ref', 's'], ['label', 'label', 's']] }
 ];

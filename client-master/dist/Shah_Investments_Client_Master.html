@@ -43,6 +43,7 @@ tr.gh td{background:#d6e3f7;color:var(--b);font-weight:bold}
 .tree small{opacity:.7}
 #m{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 #m .box{background:#fff;border-radius:8px;padding:16px;max-width:720px;width:100%;max-height:90vh;overflow:auto}
+#m .box.wide{max-width:1100px}
 #m img,#m iframe{width:100%;border:1px solid var(--bd);margin-bottom:8px}
 #m iframe{height:420px}
 #ts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:8px 16px;border-radius:6px;display:none;z-index:10}
@@ -101,7 +102,7 @@ window.SI_CONFIG = {
 
 </script></head><body>
 <header style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Shah Investments</span><span id="hb" style="font-size:13px;font-weight:normal"></span></header><div id="warn" style="display:none;background:#fde8e6;color:#b3261e;padding:8px 20px;font-weight:bold"></div>
-<div id="app"><aside id="sb"><button onclick="document.getElementById('sb').classList.toggle('c')" title="Collapse menu"><span>☰</span><span class="lb">Menu</span></button><button id="t0" class="on" onclick="tab(0)" title="Dashboard"><span>🏠</span><span class="lb">Dashboard</span></button><button id="t1" onclick="tab(1)" title="Client Master"><span>👥</span><span class="lb">Client Master</span></button><button id="t2" onclick="tab(2)" title="Document Management"><span>🗂</span><span class="lb">Document Management</span></button><button id="t3" onclick="tab(3)" title="Risk Profile and Review"><span>📊</span><span class="lb">Risk Profile and Review</span></button><button id="t4" onclick="tab(4)" title="Clients Management"><span>👔</span><span class="lb">Clients Management</span></button><button id="t5" onclick="tab(5)" title="Research &amp; Advisory"><span>🔬</span><span class="lb">Research &amp; Advisory</span></button><button id="t6" onclick="tab(6)" title="Change of Broker"><span>🔁</span><span class="lb">Change of Broker</span></button><button id="t7" onclick="tab(7)" title="Backup &amp; Settings"><span>💾</span><span class="lb">Backup &amp; Settings</span></button><button id="t8" onclick="tab(8)" title="Admin" style="display:none"><span>🛡</span><span class="lb">Admin</span></button></aside>
+<div id="app"><aside id="sb"><button onclick="document.getElementById('sb').classList.toggle('c')" title="Collapse menu"><span>☰</span><span class="lb">Menu</span></button><button id="t0" class="on" onclick="tab(0)" title="Dashboard"><span>🏠</span><span class="lb">Dashboard</span></button><button id="t1" onclick="tab(1)" title="Client Master"><span>👥</span><span class="lb">Client Master</span></button><button id="t2" onclick="tab(2)" title="Document Management"><span>🗂</span><span class="lb">Document Management</span></button><button id="t3" onclick="tab(3)" title="Risk Profile and Review"><span>📊</span><span class="lb">Risk Profile and Review</span></button><button id="t4" onclick="tab(4)" title="Clients Management"><span>👔</span><span class="lb">Clients Management</span></button><button id="t5" onclick="tab(5)" title="Research &amp; Advisory"><span>🔬</span><span class="lb">Research &amp; Advisory</span></button><button id="t6" onclick="tab(6)" title="Physical Entries"><span>📋</span><span class="lb">Physical Entries</span></button><button id="t7" onclick="tab(7)" title="Backup &amp; Settings"><span>💾</span><span class="lb">Backup &amp; Settings</span></button><button id="t8" onclick="tab(8)" title="Admin" style="display:none"><span>🛡</span><span class="lb">Admin</span></button></aside>
 <main>
 <section id="s0">
 <div class="card row" style="justify-content:space-between;align-items:center"><div><h3 style="margin:0">Welcome, <span id="hname"></span></h3><span class="note" id="hrole"></span></div></div>
@@ -204,12 +205,23 @@ window.SI_CONFIG = {
 <div id="ra"></div>
 </section>
 <section id="s6" style="display:none">
+<div class="card row" style="align-items:center"><button id="pv-cob" class="p" onclick="peView('cob')">🔁 Change of Broker</button><button id="pv-fin" class="s" onclick="peView('fin')">💰 Financial Transactions</button><button id="pv-nft" class="s" onclick="peView('nft')">📝 Non-Financial Transactions</button></div>
+<div id="pe-cob">
 <div class="card row" style="justify-content:space-between;align-items:center">
 <div class="row"><div style="width:280px"><input id="cbq" class="w" placeholder="Search client, PAN, scheme, folio, ARN..." oninput="drawCOB()"></div><div style="width:160px"><select id="cbm" style="background:#fff" onchange="drawCOB()"></select></div><div style="width:150px"><select id="cbs" style="background:#fff" onchange="drawCOB()"><option value="">All status</option><option value="p">Pending</option><option value="d">Completed</option></select></div></div>
 <div class="row"><button data-p="cob.add" class="p" onclick="cobStart()">+ New COB entry</button><button class="s" onclick="expCOB()">⬇ Export</button></div>
 </div>
 <div class="kp" id="cbk"></div>
 <div class="card"><div class="tw"><table><thead><tr><th>COB date</th><th>Client</th><th>Group</th><th>Scheme</th><th>Folio</th><th>Amount / Units</th><th>ARN (previous broker)</th><th>RM</th><th>Completed on</th><th></th></tr></thead><tbody id="cbt"></tbody></table></div></div>
+</div>
+<div id="pe-tx" style="display:none">
+<div class="card row" style="justify-content:space-between;align-items:center">
+<div class="row"><div style="width:260px"><input id="txq" class="w" oninput="drawTX()"></div><div style="width:200px"><select id="txt" style="background:#fff" onchange="drawTX()"></select></div><div style="width:150px"><select id="txs" style="background:#fff" onchange="drawTX()"><option value="">All status</option><option>Pending</option><option value="old">Pending over 15 days</option><option>Completed</option><option>Rejected</option></select></div><div style="width:140px"><select id="txm" style="background:#fff" onchange="drawTX()"></select></div></div>
+<div class="row"><button data-p="cob.add" class="p" onclick="txNew()">+ New entries</button><button class="s" onclick="expTX()">⬇ Export</button></div>
+</div>
+<div class="kp" id="txk"></div>
+<div class="card"><h3 id="txh"></h3><div class="tw"><table><thead id="txhd"></thead><tbody id="txb"></tbody></table></div></div>
+</div>
 </section>
 <section id="s7" style="display:none">
 <div class="card"><h3>Backup</h3><p>Download a copy of all data and documents you can see. Take a backup at least once a week and keep it in a safe place, such as a pen drive or Google Drive.</p><p id="bkinfo" class="note"></p><div class="row"><button class="p" onclick="backup()">⬇ Download backup</button><button data-p="admin" class="s" onclick="$('rf2').click()">⬆ Restore from backup</button><input type="file" id="rf2" accept=".json" style="display:none" onchange="restore(this)"></div></div>
@@ -229,9 +241,9 @@ const today=()=>ymd(new Date()),cl=d=>C.find(c=>c.id==d.c);
 const toast=t=>{save();const e=$('ts');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2500)};
 const head=g=>(C.find(c=>c.g==g)||{}).h;
 const path=(c,f)=>`${c.g} - ${head(c.g)} / ${c.n}${f?' / '+F.find(x=>x.id==f).n:''}`;
-function tab(n){if(!allowedTab(n))n=0;[0,1,2,3,4,5,6,7,8].forEach(i=>{$('s'+i).style.display=i==n?'block':'none';$('t'+i).className=i==n?'on':''});n==0?drawHome():n==2?drawDocs():n==3?drawRev():n==4?drawCM():n==5?drawRA():n==6?drawCOB():n==7?drawSet():n==8?drawAdmin():drawClients()}
+function tab(n){if(!allowedTab(n))n=0;[0,1,2,3,4,5,6,7,8].forEach(i=>{$('s'+i).style.display=i==n?'block':'none';$('t'+i).className=i==n?'on':''});n==0?drawHome():n==2?drawDocs():n==3?drawRev():n==4?drawCM():n==5?drawRA():n==6?drawPE():n==7?drawSet():n==8?drawAdmin():drawClients()}
 function closeM(){$('m').style.display='none';$('mb').innerHTML='';urls.splice(0).forEach(u=>URL.revokeObjectURL(u));save()}
-function openM(h){$('mb').innerHTML=h;$('m').style.display='flex'}
+function openM(h,wide){$('mb').innerHTML=h;$('mb').className='box'+(wide?' wide':'');$('m').style.display='flex'}
 
 // ---- Client form
 function clientForm(id,pre){convLead=null;afterOnb=null;
@@ -285,7 +297,7 @@ function saveEdit(n){const o=ed,og=o.g;let all=false;
 function delClient(id){const c=C.find(x=>x.id==id),n=D.filter(d=>d.c==id).length;
  openM(`<h3>Delete client - ${esc(c.n)}</h3><p>This will remove the client${n?`, ${n} document(s)`:''}, folders, tasks and history. This cannot be undone.</p><label>Type DELETE to confirm</label><input id="dx" class="w" autocomplete="off" oninput="$('dxb').disabled=this.value!=='DELETE'"><br><br><button class="p" id="dxb" disabled style="background:#b3261e;border-color:#b3261e" onclick="doDel(${id})">Delete client</button> <button class="s" onclick="clientForm(${id})">Cancel</button>`)}
 function doDel(id){if($('dx').value!=='DELETE')return;
- C=C.filter(x=>x.id!=id);CB=CB.filter(b=>b.c!=id);LD.forEach(l=>{if(l.cid==id)l.cid=0});rmDocs(d=>d.c==id);A=A.filter(a=>!(a.k=='c'&&a.r==id));T=T.filter(t=>!(t.k=='c'&&t.r==id));F=F.filter(f=>f.c!=id);if(sel)sel=null;closeM();drawClients();if($('s4').style.display!='none')drawCM();toast('Client deleted')}
+ C=C.filter(x=>x.id!=id);CB=CB.filter(b=>b.c!=id);TX=TX.filter(x=>x.c!=id);LD.forEach(l=>{if(l.cid==id)l.cid=0});rmDocs(d=>d.c==id);A=A.filter(a=>!(a.k=='c'&&a.r==id));T=T.filter(t=>!(t.k=='c'&&t.r==id));F=F.filter(f=>f.c!=id);if(sel)sel=null;closeM();drawClients();if($('s4').style.display!='none')drawCM();toast('Client deleted')}
 
 // ---- Client list
 function row(c){const has=t=>D.some(d=>d.c==c.id&&d.t==t),eye=(t,fn,ok)=>`<td><button class="e" title="${t}" ${ok&&can('docs','view')?'':'disabled'} onclick="${fn}">👁</button></td>`;
@@ -575,6 +587,7 @@ async function sample(){const P=[],c1=[];
   {id:newId(),n:'Neha Kulkarni',mo:'9833333333',em:'neha@example.com',src:'Website',int:'Tax saving',amt:'150000',rm:'Sameera',stage:'New',fu:addD(5),note:'',created:'2026-11-19'});
  LD.forEach(l=>{if(l.n=='Priya Desai')A.push({id:newId(),k:'l',r:l.id,type:'Call',date:'2026-11-06',note:'Intro call done'})});
  ['2026-10','2026-11'].forEach(m=>[['Large Cap','Sample Bluechip Fund - Direct Plan - Growth','Continue',[0,1,2,3],'Steady record and low cost'],['Flexi Cap','Sample Flexi Cap Fund - Direct Plan - Growth',m=='2026-11'?'Add':'Continue',[1,2,3,4],'Consistent returns against benchmark'],['Mid Cap','Sample Midcap Opportunities Fund - Direct Plan - Growth','Add',[3,4],'Good fall protection for a mid cap fund'],['Small Cap','Sample Smallcap Fund - Direct Plan - Growth','Hold',[4],'Valuations high, no fresh money for now'],['Index','Sample Nifty 50 Index Fund - Direct Plan - Growth','Continue',[0,1,2,3,4],'Low cost core holding'],['Balanced Advantage','Sample Balanced Advantage Fund - Direct Plan - Growth','Add',[0,1,2,3],'Adjusts equity share with market levels'],['Multi Asset','Sample Multi Asset Allocation Fund - Direct Plan - Growth','Continue',[2,3,4],'Spread across equity, debt and gold'],['Liquid','Sample Liquid Fund - Direct Plan - Growth','Continue',[0,1,2,3,4],'For parking short term money'],['Short Duration','Sample Short Duration Fund - Direct Plan - Growth','Continue',[0,1,2,3],'Good quality bonds, low ups and downs'],['Corporate Bond','Sample Corporate Bond Fund - Direct Plan - Growth','Add',[0,1,2],'High rated bonds only']].forEach(x=>RC.push({id:newId(),m,cat:x[0],sch:x[1],call:x[2],rp:x[3].map(i=>PROF[i]),why:x[4],by:'Research Team',dt:m+'-01'})));
+ TX.push({id:newId(),c:C[0].id,k:'fin',ty:'Additional Purchase',sd:'2026-12-05',fo:'1234567/89',sch:'Sample Flexi Cap Fund - Regular Plan - Growth',tg:'',amt:50000,un:'',st:'Completed',dn:'2026-12-08',rm:'Cheque deposited'},{id:newId(),c:C[1].id,k:'fin',ty:'Switch',sd:'2026-12-14',fo:'7654321',sch:'Sample Liquid Fund - Regular Plan - Growth',tg:'Sample Flexi Cap Fund - Regular Plan - Growth',amt:'',un:250.5,st:'Pending',dn:'',rm:''},{id:newId(),c:C[2].id,k:'nft',ty:'Change of Bank',sd:'2026-12-10',fo:'9876543',sch:'',tg:'',amt:'',un:'',st:'Pending',dn:'',rm:'New bank: HDFC, cancelled cheque attached'});
  CB.push({id:newId(),c:C[0].id,sch:'Sample Flexi Cap Fund - Regular Plan - Growth',fo:'1234567/89',amt:250000,arn:'ARN-11111',dt:'2026-11-12',dn:'2026-11-28'},{id:newId(),c:C[2].id,sch:'Sample Liquid Fund - Regular Plan - Growth',fo:'9876543',amt:100000,arn:'ARN-22222',dt:'2026-12-02'});
  const sc={id:newId(),p:0,n:'Compliance',at:today()};SF.push(sc,{id:newId(),p:0,n:'Forms & Formats',at:today()},{id:newId(),p:sc.id,n:'AMFI Circulars',at:today()});
  await Promise.all(P)}
@@ -584,10 +597,10 @@ async function sample(){const P=[],c1=[];
 // Shah Investments - Admin dashboard, employees, permissions,
 // home dashboard and activity log.
 // ============================================================
-const MODS = [['clients', 'Client Master'], ['docs', 'Document Management'], ['risk', 'Risk Profile & Review'], ['crm', 'Clients Management'], ['research', 'Research & Advisory'], ['cob', 'Change of Broker'], ['backup', 'Backup']];
+const MODS = [['clients', 'Client Master'], ['docs', 'Document Management'], ['risk', 'Risk Profile & Review'], ['crm', 'Clients Management'], ['research', 'Research & Advisory'], ['cob', 'Physical Entries (COB, Financial, Non-Financial)'], ['backup', 'Backup']];
 const ACTS = [['view', 'View'], ['add', 'Add'], ['edit', 'Edit'], ['delete', 'Delete']];
 const TABMOD = { 1: 'clients', 2: 'docs', 3: 'risk', 4: 'crm', 5: 'research', 6: 'cob', 7: 'backup' };
-const TNAME = { clients: 'Client', folders: 'Client folder', documents: 'Document', leads: 'Lead', activities: 'Call / meeting', tasks: 'Task', cob_entries: 'Change of broker', research_calls: 'Research call', settings: 'Setting', si_folders: 'SI Docs folder', pins: 'Pin', staff: 'Employee' };
+const TNAME = { clients: 'Client', folders: 'Client folder', documents: 'Document', leads: 'Lead', activities: 'Call / meeting', tasks: 'Task', cob_entries: 'Change of broker', txn_entries: 'Physical entry', research_calls: 'Research call', settings: 'Setting', si_folders: 'SI Docs folder', pins: 'Pin', staff: 'Employee' };
 let ME = null, STAFF = [], atab = 1;
 
 const isAdmin = () => !!ME && ME.role === 'admin' && ME.active !== false;
@@ -616,7 +629,7 @@ function drawHome() {
     const od = T.filter(t => !t.done && t.due < td).length, tt = T.filter(t => !t.done && t.due == td).length, ol = LD.filter(l => !['Won', 'Lost'].includes(l.stage)).length, bd = C.filter(c => c.dob && c.dob.slice(5) == td.slice(5)).length;
     h += card('Overdue tasks', od, "tab(4);cmView(1);$('cf').value='t';drawCM()", od) + card('Tasks due today', tt, 'tab(4);cmView(1)') + card('Open leads', ol, 'tab(4);cmView(2)') + card('Birthdays today 🎂', bd, "tab(4);cmView(1);$('cf').value='b';drawCM()");
   }
-  if (can('cob', 'view')) { const m = td.slice(0, 7), L = CB.filter(b => b.dt.startsWith(m)); h += card('Change of broker (this month)', inr(L.reduce((s, b) => s + (+b.amt || 0), 0)), 'tab(6)'); }
+  if (can('cob', 'view')) { const m = td.slice(0, 7), L = CB.filter(b => b.dt.startsWith(m)); h += card('Change of broker (this month)', inr(L.reduce((s, b) => s + (+b.amt || 0), 0)), 'tab(6)');  h += card('Physical entries pending', TX.filter(x => x.st == 'Pending' && C.some(c => c.id == x.c)).length + CB.filter(b => !b.dn).length, 'tab(6)'); }
   $('hk').innerHTML = h || '<p class="note">No screens are switched on for you yet. Ask the administrator.</p>';
   $('hname').textContent = ME ? (ME.full_name || ME.email) : '';
   $('hrole').textContent = isAdmin() ? 'Administrator' : 'Employee';
@@ -1056,6 +1069,163 @@ function autoPurge() {
 }
 
 </script><script>
+// Shah Investments - Physical entries
+// Three views: Change of Broker (cob, in index.html), Financial and Non-Financial transactions.
+// Financial / non-financial entries are kept in TX (database table txn_entries).
+
+let TX = [], peV = 'cob', txRows = [], txKind = 'fin';
+const FIN_T = ['New Purchase', 'Additional Purchase', 'SIP Registration', 'SIP Cancellation', 'Redemption', 'SWP', 'STP', 'Switch'];
+const NFT_T = ['Change of Mobile', 'Change of Email', 'Change of Bank', 'Change of Nominee', 'New KYC', 'KYC Modification', 'PAN Update', 'Signature Update', 'Transmission', 'Folio Consolidation', 'Minor to Major', 'FATCA Update'];
+const TX_ST = ['Pending', 'Completed', 'Rejected'];
+const twoSch = t => t == 'Switch' || t == 'STP';          // needs source and target scheme
+const noQty = t => t == 'SIP Cancellation';               // amount / units not needed
+const txU = b => b.un !== '' && b.un != null;
+const txQty = b => txU(b) ? (+b.un).toLocaleString('en-IN', { maximumFractionDigits: 4 }) + ' units' : b.amt !== '' && b.amt != null ? inr(b.amt) : '-';
+const cLabel = c => `${c.n} (${c.pan})`;
+const cFromLabel = v => { v = String(v || '').trim(); const m = v.match(/\(([A-Z]{5}[0-9]{4}[A-Z])\)\s*$/i), p = m ? m[1].toUpperCase() : v.toUpperCase(); return C.find(c => c.pan == p) || C.filter(c => c.n.toLowerCase() == v.toLowerCase()).length == 1 && C.find(c => c.n.toLowerCase() == v.toLowerCase()) || null; };
+
+// ---- Switch between the three views
+function peView(v) { peV = v; drawPE(); }
+function drawPE() {
+  save();
+  ['cob', 'fin', 'nft'].forEach(k => { $('pv-' + k).className = peV == k ? 'p' : 's'; });
+  $('pe-cob').style.display = peV == 'cob' ? '' : 'none';
+  $('pe-tx').style.display = peV == 'cob' ? 'none' : '';
+  if (peV == 'cob') return drawCOB();
+  drawTX();
+}
+
+// ---- List of financial / non-financial entries
+function drawTX() {
+  const k = peV, fin = k == 'fin', types = fin ? FIN_T : NFT_T, td = today();
+  const curT = $('txt').value, curM = $('txm').value;
+  $('txt').innerHTML = '<option value="">All transaction types</option>' + types.map(t => `<option ${t == curT ? 'selected' : ''}>${t}</option>`).join('');
+  const base = TX.filter(x => x.k == k && C.some(c => c.id == x.c));
+  const ms = [...new Set(base.map(x => (x.sd || '').slice(0, 7)).filter(Boolean))].sort().reverse();
+  $('txm').innerHTML = '<option value="">All months</option>' + ms.map(m => `<option value="${m}" ${m == curM ? 'selected' : ''}>${new Date(m + '-01T00:00').toLocaleString('en-IN', { month: 'short', year: 'numeric' })}</option>`).join('');
+  $('txq').placeholder = fin ? 'Search client, PAN, folio, scheme, remark...' : 'Search client, PAN, folio, remark...';
+  $('txh').textContent = fin ? 'Financial transactions' : 'Non-financial transactions';
+  const q = $('txq').value.trim().toLowerCase(), ty = $('txt').value, st = $('txs').value, mo = $('txm').value;
+  const L = base.filter(x => { const c = C.find(y => y.id == x.c); return (!ty || x.ty == ty) && (!st || x.st == st || (st == 'old' && x.st == 'Pending' && dDiff(x.sd, td) > 15)) && (!mo || (x.sd || '').startsWith(mo)) && (!q || [c.n, c.pan, c.g, c.rm, x.ty, x.fo, x.sch, x.tg, x.rm].join(' ').toLowerCase().includes(q)); })
+    .sort((a, b) => (b.sd || '').localeCompare(a.sd || '') || b.id - a.id);
+  const P = base.filter(x => x.st == 'Pending');
+  $('txk').innerHTML = [['Entries', base.length, ''], ['Pending', P.length, 'Pending'], ['Pending over 15 days', P.filter(x => dDiff(x.sd, td) > 15).length, 'old'], ['Completed', base.filter(x => x.st == 'Completed').length, 'Completed'], ['Rejected', base.filter(x => x.st == 'Rejected').length, 'Rejected']]
+    .map(x => `<div onclick="$('txs').value='${x[2]}';drawTX()">${x[0]}<b>${x[1]}</b></div>`).join('');
+  $('txhd').innerHTML = `<tr><th>Submitted</th><th>Client</th><th>Transaction</th><th>Folio</th>${fin ? '<th>Scheme</th><th>Amount / Units</th>' : '<th>Scheme</th>'}<th>Status</th><th>Remark</th><th></th></tr>`;
+  const cols = fin ? 9 : 8;
+  $('txb').innerHTML = L.map(x => {
+    const c = C.find(y => y.id == x.c), chip = x.st == 'Completed' ? 'ok' : x.st == 'Rejected' ? 'bad' : '';
+    const stc = x.st == 'Pending' ? `<span class="chip bad">Pending</span> <span class="note">${dDiff(x.sd, td)} day(s)</span><br><button data-p="cob.edit" class="s sm" onclick="txDone(${x.id})">Update status</button>` : `<span class="chip ${chip}">${x.st}</span><br><span class="note">${fd(x.dn)}${x.dn ? ' · ' + dDiff(x.sd, x.dn) + ' day(s)' : ''}</span>`;
+    return `<tr><td>${fd(x.sd)}</td><td>${esc(c.n)}<br><span class="note">${c.pan} · ${c.g}</span></td><td>${esc(x.ty)}</td><td>${esc(x.fo) || '-'}</td><td class="wr" style="min-width:200px">${esc(x.sch) || '-'}${x.tg ? `<br><span class="note">➜ ${esc(x.tg)}</span>` : ''}</td>${fin ? `<td style="white-space:nowrap">${txQty(x)}</td>` : ''}<td style="white-space:nowrap">${stc}</td><td class="wr" style="min-width:140px">${esc(x.rm) || ''}</td><td style="white-space:nowrap"><button data-p="cob.edit" class="s sm" onclick="txEdit(${x.id})">Edit</button> <button data-p="cob.delete" class="s sm d" onclick="txDel(${x.id})">Delete</button></td></tr>`;
+  }).join('') || `<tr><td colspan="${cols}" class="note">No entries found. Click + New entries.</td></tr>`;
+}
+
+// ---- Entry form: many clients / rows at once
+function txBlank(p) { return { c: '', ty: p ? p.ty : '', sd: p ? p.sd : today(), fo: '', sch: '', tg: '', by: p ? p.by : 'a', amt: '', un: '', st: 'Pending', dn: '', rm: '' }; }
+function txNew() {
+  txKind = peV; txRows = [txBlank()]; txRows[0].ty = $('txt').value || '';
+  openM(`<h3>New ${txKind == 'fin' ? 'financial' : 'non-financial'} entries</h3>
+  <p class="note">Add one row per transaction. Use <b>+ Add row</b> for the next client, or <b>Copy</b> to repeat the same client with another scheme.</p>
+  ${txLists()}<div id="txr"></div>
+  <div class="row"><button class="s" onclick="txAdd()">+ Add row</button><span class="note" id="txc"></span></div><br>
+  <button class="p" onclick="txSave()">Save all</button> <button class="s" onclick="closeM()">Cancel</button>`, true);
+  txDraw(); setTimeout(() => { const i = document.querySelector('.tx-c'); if (i) i.focus(); }, 50);
+}
+function txLists() {
+  const sch = [...new Set([...TX.flatMap(x => [x.sch, x.tg]), ...CB.map(b => b.sch)].filter(Boolean))].sort();
+  return `<datalist id="txcl">${C.map(c => `<option value="${esc(cLabel(c))}">${esc(c.g + ' - ' + c.h)}</option>`).join('')}</datalist><datalist id="txsl">${sch.map(s => `<option value="${esc(s)}">`).join('')}</datalist>`;
+}
+function txRowHtml(r, i, one) {
+  const fin = txKind == 'fin', types = fin ? FIN_T : NFT_T, sel = (cls, opts, v, x = '') => `<select class="${cls}" ${x}>${opts.map(o => `<option value="${esc(o[0])}" ${o[0] == v ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
+  const f = (lb, body, w = '') => `<div ${w}><label>${lb}</label>${body}</div>`;
+  return `<div class="card" style="padding:10px;margin-bottom:10px;border-left:4px solid var(--b)"><div class="row" style="justify-content:space-between;align-items:center"><b>${one ? 'Entry' : 'Row ' + (i + 1)}</b>${one ? '' : `<span><button class="s sm" onclick="txCopy(${i})">Copy</button> ${txRows.length > 1 ? `<button class="s sm d" onclick="txSync();txRows.splice(${i},1);txDraw()">Remove</button>` : ''}</span>`}</div>
+  <div class="g" style="margin-top:6px">
+  ${f('Client name', `<input class="tx-c" list="txcl" autocomplete="off" placeholder="Type name or PAN" value="${esc(r.c)}">`, 'style="grid-column:span 2"')}
+  ${f('Transaction', sel('tx-ty', [['', '- Select -'], ...types.map(t => [t, t])], r.ty, 'onchange="txSync();txDraw()"'))}
+  ${f('Date of submission', `<input class="tx-sd" type="date" max="${today()}" value="${r.sd}">`)}
+  ${f('Folio number', `<input class="tx-fo" placeholder="${fin ? 'Folio no. or NEW' : 'Folio no.'}" value="${esc(r.fo)}">`)}
+  ${f(twoSch(r.ty) ? 'Source scheme' : 'Scheme' + (fin ? '' : ' (optional)'), `<input class="tx-sch" list="txsl" autocomplete="off" value="${esc(r.sch)}">`, 'style="grid-column:span 2"')}
+  ${twoSch(r.ty) ? f('Target scheme', `<input class="tx-tg" list="txsl" autocomplete="off" value="${esc(r.tg)}">`, 'style="grid-column:span 2"') : `<input class="tx-tg" type="hidden" value="">`}
+  ${fin && !noQty(r.ty) ? f('Enter by', sel('tx-by', [['a', 'Amount (₹)'], ['u', 'Units']], r.by, 'onchange="txSync();txDraw()"')) + f(r.by == 'u' ? 'Units' : 'Amount (₹)', `<input class="tx-q" type="number" min="0" step="any" value="${esc(r.by == 'u' ? r.un : r.amt)}">`) : `<input class="tx-by" type="hidden" value="a"><input class="tx-q" type="hidden" value="">`}
+  ${f('Status', sel('tx-st', TX_ST.map(s => [s, s]), r.st, `onchange="txStatus(${i},this)"`))}
+  ${f('Done date', `<input class="tx-dn" type="date" max="${today()}" value="${r.dn}" onchange="txDoneDate(${i},this)">`)}
+  ${f('Additional remark', `<input class="tx-rm" value="${esc(r.rm)}">`, 'style="grid-column:1/-1"')}
+  </div></div>`;
+}
+function txDraw(one) { $('txr').innerHTML = txRows.map((r, i) => txRowHtml(r, i, one)).join(''); const c = $('txc'); if (c) c.textContent = txRows.length + ' row(s)'; }
+function txSync() {
+  const g = k => [...document.querySelectorAll('#txr .tx-' + k)].map(x => x.value.trim());
+  const c = g('c'), ty = g('ty'), sd = g('sd'), fo = g('fo'), sch = g('sch'), tg = g('tg'), by = g('by'), q = g('q'), st = g('st'), dn = g('dn'), rm = g('rm');
+  txRows = c.map((x, i) => { const r = { c: x, ty: ty[i], sd: sd[i], fo: fo[i], sch: sp(sch[i]), tg: sp(tg[i]), by: by[i] || 'a', amt: '', un: '', st: st[i], dn: dn[i], rm: rm[i] }; r[r.by == 'u' ? 'un' : 'amt'] = q[i]; return r; });
+}
+function txAdd() { txSync(); txRows.push(txBlank(txRows[txRows.length - 1])); txDraw(); const all = document.querySelectorAll('#txr .tx-c'); all[all.length - 1].focus(); }
+function txCopy(i) { txSync(); txRows.splice(i + 1, 0, { ...txRows[i], fo: txRows[i].fo, sch: '', tg: '', amt: '', un: '' }); txDraw(); document.querySelectorAll('#txr .tx-sch')[i + 1].focus(); }
+function txStatus(i, el) { const box = el.closest('.card').querySelector('.tx-dn'); if (el.value == 'Pending') box.value = ''; else if (!box.value) box.value = today(); }
+function txDoneDate(i, el) { const s = el.closest('.card').querySelector('.tx-st'); if (el.value && s.value == 'Pending') s.value = 'Completed'; if (!el.value) s.value = 'Pending'; }
+function txCheck(r, n) {
+  const fin = txKind == 'fin', c = cFromLabel(r.c);
+  if (!r.c) return n + ': choose the client.';
+  if (!c) return n + ': client "' + r.c + '" not found in Client Master. Pick from the list.';
+  if (!r.ty) return n + ': choose the transaction.';
+  if (!r.sd) return n + ': enter the date of submission.';
+  if (r.sd > today()) return n + ': date of submission cannot be in the future.';
+  if (fin && !r.fo) return n + ': enter the folio number (or NEW).';
+  if (fin && !r.sch) return n + ': enter the ' + (twoSch(r.ty) ? 'source ' : '') + 'scheme.';
+  if (twoSch(r.ty) && !r.tg) return n + ': enter the target scheme.';
+  if (twoSch(r.ty) && r.tg.toLowerCase() == r.sch.toLowerCase()) return n + ': source and target scheme cannot be the same.';
+  if (fin && !noQty(r.ty) && !(+(r.by == 'u' ? r.un : r.amt) > 0)) return n + ': enter the ' + (r.by == 'u' ? 'units.' : 'amount.');
+  if (r.st != 'Pending' && !r.dn) return n + ': enter the done date.';
+  if (r.dn && r.dn > today()) return n + ': done date cannot be in the future.';
+  if (r.dn && r.dn < r.sd) return n + ': done date cannot be before the date of submission.';
+  return '';
+}
+function txRec(r) {
+  const c = cFromLabel(r.c), fin = txKind == 'fin', q = fin && !noQty(r.ty);
+  return { c: c.id, k: txKind, ty: r.ty, sd: r.sd, fo: /^new$/i.test(r.fo) ? 'NEW' : r.fo, sch: r.sch, tg: twoSch(r.ty) ? r.tg : '', amt: q && r.by != 'u' ? +r.amt : '', un: q && r.by == 'u' ? +r.un : '', st: r.st, dn: r.st == 'Pending' ? '' : r.dn, rm: r.rm };
+}
+function txSave() {
+  txSync();
+  const rows = txRows.filter((r, i) => i == 0 || r.c || r.fo || r.sch || r.amt || r.un || r.rm); // ignore empty extra rows
+  for (let i = 0; i < rows.length; i++) { const e = txCheck(rows[i], 'Row ' + (i + 1)); if (e) return alert(e); }
+  const recs = rows.map(txRec), dup = recs.find(r => TX.some(x => x.c == r.c && x.ty == r.ty && x.sd == r.sd && x.fo == r.fo && x.sch.toLowerCase() == r.sch.toLowerCase()));
+  if (dup && !confirm(`${dup.ty} for ${C.find(c => c.id == dup.c).n} (folio ${dup.fo || '-'}) on ${fd(dup.sd)} is already entered. Save anyway?`)) return;
+  recs.forEach(r => TX.push({ id: newId(), ...r }));
+  [...new Set(recs.map(r => r.c))].forEach(cid => A.push({ id: newId(), k: 'c', r: cid, type: 'Physical entry', date: today(), note: recs.filter(r => r.c == cid).map(r => r.ty + (r.sch ? ' - ' + r.sch + (r.tg ? ' ➜ ' + r.tg : '') : '') + (r.fo ? ' (folio ' + r.fo + ')' : '') + (r.amt !== '' || r.un !== '' ? ' ' + txQty(r) : '')).join('; ') }));
+  closeM(); drawTX(); toast(recs.length + ' entr' + (recs.length > 1 ? 'ies' : 'y') + ' saved');
+}
+
+// ---- Edit one entry, quick status update, delete
+function txEdit(id) {
+  const x = TX.find(y => y.id == id), c = C.find(y => y.id == x.c); txKind = x.k;
+  txRows = [{ ...x, c: cLabel(c), by: txU(x) ? 'u' : 'a', amt: x.amt === null ? '' : x.amt, un: x.un === null ? '' : x.un, dn: x.dn || '' }];
+  openM(`<h3>Edit entry - ${esc(c.n)}</h3>${txLists()}<div id="txr"></div><button class="p" onclick="txUpd(${id})">Update</button> <button class="s" onclick="closeM()">Cancel</button>`, true);
+  txDraw(true);
+}
+function txUpd(id) { txSync(); const e = txCheck(txRows[0], 'Entry'); if (e) return alert(e); Object.assign(TX.find(y => y.id == id), txRec(txRows[0])); closeM(); drawTX(); toast('Entry updated'); }
+function txDone(id) {
+  const x = TX.find(y => y.id == id), c = C.find(y => y.id == x.c);
+  openM(`<h3>Update status - ${esc(c.n)}</h3><p class="note">${esc(x.ty)}${x.sch ? ' · ' + esc(x.sch) : ''}${x.fo ? ' · Folio ' + esc(x.fo) : ''} · Submitted ${fd(x.sd)}</p>
+  <div class="g"><div><label>Status</label><select id="txds"><option>Completed</option><option>Rejected</option></select></div><div><label>Done date</label><input type="date" id="txdd" min="${x.sd}" max="${today()}" value="${today()}"></div><div style="grid-column:1/-1"><label>Additional remark</label><input id="txdr" value="${esc(x.rm)}"></div></div><br>
+  <button class="p" onclick="txDoneSave(${id})">Save</button> <button class="s" onclick="closeM()">Cancel</button>`);
+}
+function txDoneSave(id) {
+  const x = TX.find(y => y.id == id), d = $('txdd').value, s = $('txds').value;
+  if (!d) return alert('Choose the done date.'); if (d > today()) return alert('Done date cannot be in the future.'); if (d < x.sd) return alert('Done date cannot be before the date of submission.');
+  Object.assign(x, { st: s, dn: d, rm: $('txdr').value.trim() });
+  A.push({ id: newId(), k: 'c', r: x.c, type: 'Physical entry', date: d, note: `${x.ty} ${s.toLowerCase()}` + (x.sch ? ' - ' + x.sch : '') + (x.fo ? ' (folio ' + x.fo + ')' : '') });
+  closeM(); drawTX(); toast('Status updated: ' + s);
+}
+function txDel(id) { if (!confirm('Delete this entry?')) return; TX = TX.filter(x => x.id != id); drawTX(); toast('Entry deleted'); }
+
+function expTX() {
+  if (need()) return; const fin = peV == 'fin';
+  const L = TX.filter(x => x.k == peV && C.some(c => c.id == x.c)).sort((a, b) => (b.sd || '').localeCompare(a.sd || ''));
+  const ws = XLSX.utils.aoa_to_sheet([['Date of Submission', 'Client', 'PAN', 'Group Code', 'RM', 'Transaction', 'Folio', ...(fin ? ['Source / Scheme', 'Target Scheme', 'Amount (₹)', 'Units'] : ['Scheme']), 'Status', 'Done Date', 'Days Taken', 'Remark'],
+    ...L.map(x => { const c = C.find(y => y.id == x.c); return [fd(x.sd), c.n, c.pan, c.g, c.rm, x.ty, x.fo, ...(fin ? [x.sch, x.tg, txU(x) ? '' : x.amt, txU(x) ? +x.un : ''] : [x.sch]), x.st, fd(x.dn), x.dn ? dDiff(x.sd, x.dn) : '', x.rm]; })]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, fin ? 'Financial' : 'Non-Financial'); XLSX.writeFile(wb, fin ? 'Financial_Transactions.xlsx' : 'Non_Financial_Transactions.xlsx');
+}
+
+</script><script>
 // ============================================================
 // Shah Investments - data saving (online database or demo mode)
 // ------------------------------------------------------------
@@ -1085,6 +1255,7 @@ const TB = [
   { name: 'activities', get: () => A, set: v => A = v, spec: [['id', 'id', 'i'], ['k', 'kind', 's'], ['r', 'ref_id', 'i'], ['type', 'act_type', 's'], ['date', 'act_date', 'd'], ['note', 'note', 's']] },
   { name: 'tasks', get: () => T, set: v => T = v, spec: [['id', 'id', 'i'], ['k', 'kind', 's'], ['r', 'ref_id', 'i'], ['title', 'title', 's'], ['due', 'due_date', 'd'], ['done', 'done', 'b']] },
   { name: 'cob_entries', get: () => CB, set: v => CB = v, spec: [['id', 'id', 'i'], ['c', 'client_id', 'i'], ['sch', 'scheme', 's'], ['fo', 'folio', 's'], ['amt', 'amount', 'n'], ['arn', 'arn', 's'], ['dt', 'cob_date', 'd'], ['dn', 'done_date', 'd'], ['un', 'units', 'n']] },
+  { name: 'txn_entries', get: () => TX, set: v => TX = v, spec: [['id', 'id', 'i'], ['c', 'client_id', 'i'], ['k', 'kind', 's'], ['ty', 'txn_type', 's'], ['sd', 'sub_date', 'd'], ['fo', 'folio', 's'], ['sch', 'scheme', 's'], ['tg', 'target_scheme', 's'], ['amt', 'amount', 'n'], ['un', 'units', 'n'], ['st', 'status', 's'], ['dn', 'done_date', 'd'], ['rm', 'remark', 's']] },
   { name: 'research_calls', get: () => RC, set: v => RC = v, spec: [['id', 'id', 'i'], ['m', 'month', 's'], ['cat', 'category', 's'], ['sch', 'scheme', 's'], ['call', 'call_type', 's'], ['rp', 'risk_profiles', 'j', []], ['why', 'reason', 's'], ['by', 'published_by', 's'], ['dt', 'published_on', 'd']] },
   { name: 'pins', get: () => PN, set: v => PN = v, spec: [['id', 'id', 'i'], ['kind', 'kind', 's'], ['ref', 'ref', 's'], ['label', 'label', 's']] }
 ];

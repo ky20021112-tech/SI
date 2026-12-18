@@ -2,10 +2,10 @@
 // Shah Investments - Admin dashboard, employees, permissions,
 // home dashboard and activity log.
 // ============================================================
-const MODS = [['clients', 'Client Master'], ['docs', 'Document Management'], ['risk', 'Risk Profile & Review'], ['crm', 'Clients Management'], ['research', 'Research & Advisory'], ['cob', 'Change of Broker'], ['backup', 'Backup']];
+const MODS = [['clients', 'Client Master'], ['docs', 'Document Management'], ['risk', 'Risk Profile & Review'], ['crm', 'Clients Management'], ['research', 'Research & Advisory'], ['cob', 'Physical Entries (COB, Financial, Non-Financial)'], ['backup', 'Backup']];
 const ACTS = [['view', 'View'], ['add', 'Add'], ['edit', 'Edit'], ['delete', 'Delete']];
 const TABMOD = { 1: 'clients', 2: 'docs', 3: 'risk', 4: 'crm', 5: 'research', 6: 'cob', 7: 'backup' };
-const TNAME = { clients: 'Client', folders: 'Client folder', documents: 'Document', leads: 'Lead', activities: 'Call / meeting', tasks: 'Task', cob_entries: 'Change of broker', research_calls: 'Research call', settings: 'Setting', si_folders: 'SI Docs folder', pins: 'Pin', staff: 'Employee' };
+const TNAME = { clients: 'Client', folders: 'Client folder', documents: 'Document', leads: 'Lead', activities: 'Call / meeting', tasks: 'Task', cob_entries: 'Change of broker', txn_entries: 'Physical entry', research_calls: 'Research call', settings: 'Setting', si_folders: 'SI Docs folder', pins: 'Pin', staff: 'Employee' };
 let ME = null, STAFF = [], atab = 1;
 
 const isAdmin = () => !!ME && ME.role === 'admin' && ME.active !== false;
@@ -34,7 +34,7 @@ function drawHome() {
     const od = T.filter(t => !t.done && t.due < td).length, tt = T.filter(t => !t.done && t.due == td).length, ol = LD.filter(l => !['Won', 'Lost'].includes(l.stage)).length, bd = C.filter(c => c.dob && c.dob.slice(5) == td.slice(5)).length;
     h += card('Overdue tasks', od, "tab(4);cmView(1);$('cf').value='t';drawCM()", od) + card('Tasks due today', tt, 'tab(4);cmView(1)') + card('Open leads', ol, 'tab(4);cmView(2)') + card('Birthdays today 🎂', bd, "tab(4);cmView(1);$('cf').value='b';drawCM()");
   }
-  if (can('cob', 'view')) { const m = td.slice(0, 7), L = CB.filter(b => b.dt.startsWith(m)); h += card('Change of broker (this month)', inr(L.reduce((s, b) => s + (+b.amt || 0), 0)), 'tab(6)'); }
+  if (can('cob', 'view')) { const m = td.slice(0, 7), L = CB.filter(b => b.dt.startsWith(m)); h += card('Change of broker (this month)', inr(L.reduce((s, b) => s + (+b.amt || 0), 0)), 'tab(6)');  h += card('Physical entries pending', TX.filter(x => x.st == 'Pending' && C.some(c => c.id == x.c)).length + CB.filter(b => !b.dn).length, 'tab(6)'); }
   $('hk').innerHTML = h || '<p class="note">No screens are switched on for you yet. Ask the administrator.</p>';
   $('hname').textContent = ME ? (ME.full_name || ME.email) : '';
   $('hrole').textContent = isAdmin() ? 'Administrator' : 'Employee';

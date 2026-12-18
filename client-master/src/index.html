@@ -43,6 +43,7 @@ tr.gh td{background:#d6e3f7;color:var(--b);font-weight:bold}
 .tree small{opacity:.7}
 #m{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 #m .box{background:#fff;border-radius:8px;padding:16px;max-width:720px;width:100%;max-height:90vh;overflow:auto}
+#m .box.wide{max-width:1100px}
 #m img,#m iframe{width:100%;border:1px solid var(--bd);margin-bottom:8px}
 #m iframe{height:420px}
 #ts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:8px 16px;border-radius:6px;display:none;z-index:10}
@@ -63,7 +64,7 @@ tr.fold td{background:#fbfcff}
 footer{text-align:center;padding:14px;color:var(--b);font-size:12px}
 </style><script src="../vendor/xlsx.core.min.js"></script><script src="../vendor/supabase.js"></script><script src="config.js"></script></head><body>
 <header style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><span>Shah Investments</span><span id="hb" style="font-size:13px;font-weight:normal"></span></header><div id="warn" style="display:none;background:#fde8e6;color:#b3261e;padding:8px 20px;font-weight:bold"></div>
-<div id="app"><aside id="sb"><button onclick="document.getElementById('sb').classList.toggle('c')" title="Collapse menu"><span>☰</span><span class="lb">Menu</span></button><button id="t0" class="on" onclick="tab(0)" title="Dashboard"><span>🏠</span><span class="lb">Dashboard</span></button><button id="t1" onclick="tab(1)" title="Client Master"><span>👥</span><span class="lb">Client Master</span></button><button id="t2" onclick="tab(2)" title="Document Management"><span>🗂</span><span class="lb">Document Management</span></button><button id="t3" onclick="tab(3)" title="Risk Profile and Review"><span>📊</span><span class="lb">Risk Profile and Review</span></button><button id="t4" onclick="tab(4)" title="Clients Management"><span>👔</span><span class="lb">Clients Management</span></button><button id="t5" onclick="tab(5)" title="Research &amp; Advisory"><span>🔬</span><span class="lb">Research &amp; Advisory</span></button><button id="t6" onclick="tab(6)" title="Change of Broker"><span>🔁</span><span class="lb">Change of Broker</span></button><button id="t7" onclick="tab(7)" title="Backup &amp; Settings"><span>💾</span><span class="lb">Backup &amp; Settings</span></button><button id="t8" onclick="tab(8)" title="Admin" style="display:none"><span>🛡</span><span class="lb">Admin</span></button></aside>
+<div id="app"><aside id="sb"><button onclick="document.getElementById('sb').classList.toggle('c')" title="Collapse menu"><span>☰</span><span class="lb">Menu</span></button><button id="t0" class="on" onclick="tab(0)" title="Dashboard"><span>🏠</span><span class="lb">Dashboard</span></button><button id="t1" onclick="tab(1)" title="Client Master"><span>👥</span><span class="lb">Client Master</span></button><button id="t2" onclick="tab(2)" title="Document Management"><span>🗂</span><span class="lb">Document Management</span></button><button id="t3" onclick="tab(3)" title="Risk Profile and Review"><span>📊</span><span class="lb">Risk Profile and Review</span></button><button id="t4" onclick="tab(4)" title="Clients Management"><span>👔</span><span class="lb">Clients Management</span></button><button id="t5" onclick="tab(5)" title="Research &amp; Advisory"><span>🔬</span><span class="lb">Research &amp; Advisory</span></button><button id="t6" onclick="tab(6)" title="Physical Entries"><span>📋</span><span class="lb">Physical Entries</span></button><button id="t7" onclick="tab(7)" title="Backup &amp; Settings"><span>💾</span><span class="lb">Backup &amp; Settings</span></button><button id="t8" onclick="tab(8)" title="Admin" style="display:none"><span>🛡</span><span class="lb">Admin</span></button></aside>
 <main>
 <section id="s0">
 <div class="card row" style="justify-content:space-between;align-items:center"><div><h3 style="margin:0">Welcome, <span id="hname"></span></h3><span class="note" id="hrole"></span></div></div>
@@ -166,12 +167,23 @@ footer{text-align:center;padding:14px;color:var(--b);font-size:12px}
 <div id="ra"></div>
 </section>
 <section id="s6" style="display:none">
+<div class="card row" style="align-items:center"><button id="pv-cob" class="p" onclick="peView('cob')">🔁 Change of Broker</button><button id="pv-fin" class="s" onclick="peView('fin')">💰 Financial Transactions</button><button id="pv-nft" class="s" onclick="peView('nft')">📝 Non-Financial Transactions</button></div>
+<div id="pe-cob">
 <div class="card row" style="justify-content:space-between;align-items:center">
 <div class="row"><div style="width:280px"><input id="cbq" class="w" placeholder="Search client, PAN, scheme, folio, ARN..." oninput="drawCOB()"></div><div style="width:160px"><select id="cbm" style="background:#fff" onchange="drawCOB()"></select></div><div style="width:150px"><select id="cbs" style="background:#fff" onchange="drawCOB()"><option value="">All status</option><option value="p">Pending</option><option value="d">Completed</option></select></div></div>
 <div class="row"><button data-p="cob.add" class="p" onclick="cobStart()">+ New COB entry</button><button class="s" onclick="expCOB()">⬇ Export</button></div>
 </div>
 <div class="kp" id="cbk"></div>
 <div class="card"><div class="tw"><table><thead><tr><th>COB date</th><th>Client</th><th>Group</th><th>Scheme</th><th>Folio</th><th>Amount / Units</th><th>ARN (previous broker)</th><th>RM</th><th>Completed on</th><th></th></tr></thead><tbody id="cbt"></tbody></table></div></div>
+</div>
+<div id="pe-tx" style="display:none">
+<div class="card row" style="justify-content:space-between;align-items:center">
+<div class="row"><div style="width:260px"><input id="txq" class="w" oninput="drawTX()"></div><div style="width:200px"><select id="txt" style="background:#fff" onchange="drawTX()"></select></div><div style="width:150px"><select id="txs" style="background:#fff" onchange="drawTX()"><option value="">All status</option><option>Pending</option><option value="old">Pending over 15 days</option><option>Completed</option><option>Rejected</option></select></div><div style="width:140px"><select id="txm" style="background:#fff" onchange="drawTX()"></select></div></div>
+<div class="row"><button data-p="cob.add" class="p" onclick="txNew()">+ New entries</button><button class="s" onclick="expTX()">⬇ Export</button></div>
+</div>
+<div class="kp" id="txk"></div>
+<div class="card"><h3 id="txh"></h3><div class="tw"><table><thead id="txhd"></thead><tbody id="txb"></tbody></table></div></div>
+</div>
 </section>
 <section id="s7" style="display:none">
 <div class="card"><h3>Backup</h3><p>Download a copy of all data and documents you can see. Take a backup at least once a week and keep it in a safe place, such as a pen drive or Google Drive.</p><p id="bkinfo" class="note"></p><div class="row"><button class="p" onclick="backup()">⬇ Download backup</button><button data-p="admin" class="s" onclick="$('rf2').click()">⬆ Restore from backup</button><input type="file" id="rf2" accept=".json" style="display:none" onchange="restore(this)"></div></div>
@@ -191,9 +203,9 @@ const today=()=>ymd(new Date()),cl=d=>C.find(c=>c.id==d.c);
 const toast=t=>{save();const e=$('ts');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',2500)};
 const head=g=>(C.find(c=>c.g==g)||{}).h;
 const path=(c,f)=>`${c.g} - ${head(c.g)} / ${c.n}${f?' / '+F.find(x=>x.id==f).n:''}`;
-function tab(n){if(!allowedTab(n))n=0;[0,1,2,3,4,5,6,7,8].forEach(i=>{$('s'+i).style.display=i==n?'block':'none';$('t'+i).className=i==n?'on':''});n==0?drawHome():n==2?drawDocs():n==3?drawRev():n==4?drawCM():n==5?drawRA():n==6?drawCOB():n==7?drawSet():n==8?drawAdmin():drawClients()}
+function tab(n){if(!allowedTab(n))n=0;[0,1,2,3,4,5,6,7,8].forEach(i=>{$('s'+i).style.display=i==n?'block':'none';$('t'+i).className=i==n?'on':''});n==0?drawHome():n==2?drawDocs():n==3?drawRev():n==4?drawCM():n==5?drawRA():n==6?drawPE():n==7?drawSet():n==8?drawAdmin():drawClients()}
 function closeM(){$('m').style.display='none';$('mb').innerHTML='';urls.splice(0).forEach(u=>URL.revokeObjectURL(u));save()}
-function openM(h){$('mb').innerHTML=h;$('m').style.display='flex'}
+function openM(h,wide){$('mb').innerHTML=h;$('mb').className='box'+(wide?' wide':'');$('m').style.display='flex'}
 
 // ---- Client form
 function clientForm(id,pre){convLead=null;afterOnb=null;
@@ -247,7 +259,7 @@ function saveEdit(n){const o=ed,og=o.g;let all=false;
 function delClient(id){const c=C.find(x=>x.id==id),n=D.filter(d=>d.c==id).length;
  openM(`<h3>Delete client - ${esc(c.n)}</h3><p>This will remove the client${n?`, ${n} document(s)`:''}, folders, tasks and history. This cannot be undone.</p><label>Type DELETE to confirm</label><input id="dx" class="w" autocomplete="off" oninput="$('dxb').disabled=this.value!=='DELETE'"><br><br><button class="p" id="dxb" disabled style="background:#b3261e;border-color:#b3261e" onclick="doDel(${id})">Delete client</button> <button class="s" onclick="clientForm(${id})">Cancel</button>`)}
 function doDel(id){if($('dx').value!=='DELETE')return;
- C=C.filter(x=>x.id!=id);CB=CB.filter(b=>b.c!=id);LD.forEach(l=>{if(l.cid==id)l.cid=0});rmDocs(d=>d.c==id);A=A.filter(a=>!(a.k=='c'&&a.r==id));T=T.filter(t=>!(t.k=='c'&&t.r==id));F=F.filter(f=>f.c!=id);if(sel)sel=null;closeM();drawClients();if($('s4').style.display!='none')drawCM();toast('Client deleted')}
+ C=C.filter(x=>x.id!=id);CB=CB.filter(b=>b.c!=id);TX=TX.filter(x=>x.c!=id);LD.forEach(l=>{if(l.cid==id)l.cid=0});rmDocs(d=>d.c==id);A=A.filter(a=>!(a.k=='c'&&a.r==id));T=T.filter(t=>!(t.k=='c'&&t.r==id));F=F.filter(f=>f.c!=id);if(sel)sel=null;closeM();drawClients();if($('s4').style.display!='none')drawCM();toast('Client deleted')}
 
 // ---- Client list
 function row(c){const has=t=>D.some(d=>d.c==c.id&&d.t==t),eye=(t,fn,ok)=>`<td><button class="e" title="${t}" ${ok&&can('docs','view')?'':'disabled'} onclick="${fn}">👁</button></td>`;
@@ -537,8 +549,9 @@ async function sample(){const P=[],c1=[];
   {id:newId(),n:'Neha Kulkarni',mo:'9833333333',em:'neha@example.com',src:'Website',int:'Tax saving',amt:'150000',rm:'Sameera',stage:'New',fu:addD(5),note:'',created:'2026-11-19'});
  LD.forEach(l=>{if(l.n=='Priya Desai')A.push({id:newId(),k:'l',r:l.id,type:'Call',date:'2026-11-06',note:'Intro call done'})});
  ['2026-10','2026-11'].forEach(m=>[['Large Cap','Sample Bluechip Fund - Direct Plan - Growth','Continue',[0,1,2,3],'Steady record and low cost'],['Flexi Cap','Sample Flexi Cap Fund - Direct Plan - Growth',m=='2026-11'?'Add':'Continue',[1,2,3,4],'Consistent returns against benchmark'],['Mid Cap','Sample Midcap Opportunities Fund - Direct Plan - Growth','Add',[3,4],'Good fall protection for a mid cap fund'],['Small Cap','Sample Smallcap Fund - Direct Plan - Growth','Hold',[4],'Valuations high, no fresh money for now'],['Index','Sample Nifty 50 Index Fund - Direct Plan - Growth','Continue',[0,1,2,3,4],'Low cost core holding'],['Balanced Advantage','Sample Balanced Advantage Fund - Direct Plan - Growth','Add',[0,1,2,3],'Adjusts equity share with market levels'],['Multi Asset','Sample Multi Asset Allocation Fund - Direct Plan - Growth','Continue',[2,3,4],'Spread across equity, debt and gold'],['Liquid','Sample Liquid Fund - Direct Plan - Growth','Continue',[0,1,2,3,4],'For parking short term money'],['Short Duration','Sample Short Duration Fund - Direct Plan - Growth','Continue',[0,1,2,3],'Good quality bonds, low ups and downs'],['Corporate Bond','Sample Corporate Bond Fund - Direct Plan - Growth','Add',[0,1,2],'High rated bonds only']].forEach(x=>RC.push({id:newId(),m,cat:x[0],sch:x[1],call:x[2],rp:x[3].map(i=>PROF[i]),why:x[4],by:'Research Team',dt:m+'-01'})));
+ TX.push({id:newId(),c:C[0].id,k:'fin',ty:'Additional Purchase',sd:'2026-12-05',fo:'1234567/89',sch:'Sample Flexi Cap Fund - Regular Plan - Growth',tg:'',amt:50000,un:'',st:'Completed',dn:'2026-12-08',rm:'Cheque deposited'},{id:newId(),c:C[1].id,k:'fin',ty:'Switch',sd:'2026-12-14',fo:'7654321',sch:'Sample Liquid Fund - Regular Plan - Growth',tg:'Sample Flexi Cap Fund - Regular Plan - Growth',amt:'',un:250.5,st:'Pending',dn:'',rm:''},{id:newId(),c:C[2].id,k:'nft',ty:'Change of Bank',sd:'2026-12-10',fo:'9876543',sch:'',tg:'',amt:'',un:'',st:'Pending',dn:'',rm:'New bank: HDFC, cancelled cheque attached'});
  CB.push({id:newId(),c:C[0].id,sch:'Sample Flexi Cap Fund - Regular Plan - Growth',fo:'1234567/89',amt:250000,arn:'ARN-11111',dt:'2026-11-12',dn:'2026-11-28'},{id:newId(),c:C[2].id,sch:'Sample Liquid Fund - Regular Plan - Growth',fo:'9876543',amt:100000,arn:'ARN-22222',dt:'2026-12-02'});
  const sc={id:newId(),p:0,n:'Compliance',at:today()};SF.push(sc,{id:newId(),p:0,n:'Forms & Formats',at:today()},{id:newId(),p:sc.id,n:'AMFI Circulars',at:today()});
  await Promise.all(P)}
 
-</script><script src="access.js"></script><script src="dms.js"></script><script src="store.js"></script></body></html>
+</script><script src="access.js"></script><script src="dms.js"></script><script src="physical.js"></script><script src="store.js"></script></body></html>
