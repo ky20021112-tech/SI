@@ -44,6 +44,7 @@ tr.gh td{background:#d6e3f7;color:var(--b);font-weight:bold}
 #m{position:fixed;inset:0;background:#0007;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
 #m .box{background:#fff;border-radius:8px;padding:16px;max-width:720px;width:100%;max-height:90vh;overflow:auto}
 #m .box.wide{max-width:1100px}
+.txdd{position:absolute;left:0;right:0;top:100%;z-index:5;background:#fff;border:1px solid var(--bd);border-radius:4px;box-shadow:0 6px 18px #0002;max-height:260px;overflow:auto}.txdd div{padding:7px 10px;cursor:pointer;border-bottom:1px solid #eef2f8}.txdd div:hover{background:var(--l)}
 #m img,#m iframe{width:100%;border:1px solid var(--bd);margin-bottom:8px}
 #m iframe{height:420px}
 #ts{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2433;color:#fff;padding:8px 16px;border-radius:6px;display:none;z-index:10}
@@ -242,7 +243,8 @@ const toast=t=>{save();const e=$('ts');e.textContent=t;e.style.display='block';c
 const head=g=>(C.find(c=>c.g==g)||{}).h;
 const path=(c,f)=>`${c.g} - ${head(c.g)} / ${c.n}${f?' / '+F.find(x=>x.id==f).n:''}`;
 function tab(n){if(!allowedTab(n))n=0;[0,1,2,3,4,5,6,7,8].forEach(i=>{$('s'+i).style.display=i==n?'block':'none';$('t'+i).className=i==n?'on':''});n==0?drawHome():n==2?drawDocs():n==3?drawRev():n==4?drawCM():n==5?drawRA():n==6?drawPE():n==7?drawSet():n==8?drawAdmin():drawClients()}
-function closeM(){$('m').style.display='none';$('mb').innerHTML='';urls.splice(0).forEach(u=>URL.revokeObjectURL(u));save()}
+let mBack=null;
+function closeM(){if(mBack){const f=mBack;mBack=null;setTimeout(f,0)}$('m').style.display='none';$('mb').innerHTML='';urls.splice(0).forEach(u=>URL.revokeObjectURL(u));save()}
 function openM(h,wide){$('mb').innerHTML=h;$('mb').className='box'+(wide?' wide':'');$('m').style.display='flex'}
 
 // ---- Client form
@@ -1074,8 +1076,9 @@ function autoPurge() {
 // Financial / non-financial entries are kept in TX (database table txn_entries).
 
 let TX = [], peV = 'cob', txRows = [], txKind = 'fin';
-const FIN_T = ['New Purchase', 'Additional Purchase', 'SIP Registration', 'SIP Cancellation', 'Redemption', 'SWP', 'STP', 'Switch'];
-const NFT_T = ['Change of Mobile', 'Change of Email', 'Change of Bank', 'Change of Nominee', 'New KYC', 'KYC Modification', 'PAN Update', 'Signature Update', 'Transmission', 'Folio Consolidation', 'Minor to Major', 'FATCA Update'];
+const FIN_T = ['New Purchase', 'Additional Purchase', 'SIP Registration', 'SIP Cancellation', 'Redemption', 'SWP', 'STP', 'Switch', 'Other'];
+const NFT_T = ['Change of Mobile', 'Change of Email', 'Change of Mobile and Email', 'Change of Bank', 'Change of Nominee', 'New KYC', 'KYC Modification', 'PAN Update', 'Signature Update', 'Transmission', 'Folio Consolidation', 'Minor to Major', 'FATCA Update', 'Other'];
+const isOth = t => /^Other\b/.test(t || ''), othName = t => isOth(t) ? String(t).replace(/^Other:?\s*/, '') : '';
 const TX_ST = ['Pending', 'Completed', 'Rejected'];
 const twoSch = t => t == 'Switch' || t == 'STP';          // needs source and target scheme
 const noQty = t => t == 'SIP Cancellation';               // amount / units not needed
@@ -1106,7 +1109,7 @@ function drawTX() {
   $('txq').placeholder = fin ? 'Search client, PAN, folio, scheme, remark...' : 'Search client, PAN, folio, remark...';
   $('txh').textContent = fin ? 'Financial transactions' : 'Non-financial transactions';
   const q = $('txq').value.trim().toLowerCase(), ty = $('txt').value, st = $('txs').value, mo = $('txm').value;
-  const L = base.filter(x => { const c = C.find(y => y.id == x.c); return (!ty || x.ty == ty) && (!st || x.st == st || (st == 'old' && x.st == 'Pending' && dDiff(x.sd, td) > 15)) && (!mo || (x.sd || '').startsWith(mo)) && (!q || [c.n, c.pan, c.g, c.rm, x.ty, x.fo, x.sch, x.tg, x.rm].join(' ').toLowerCase().includes(q)); })
+  const L = base.filter(x => { const c = C.find(y => y.id == x.c); return (!ty || x.ty == ty || (ty == 'Other' && isOth(x.ty))) && (!st || x.st == st || (st == 'old' && x.st == 'Pending' && dDiff(x.sd, td) > 15)) && (!mo || (x.sd || '').startsWith(mo)) && (!q || [c.n, c.pan, c.g, c.rm, x.ty, x.fo, x.sch, x.tg, x.rm].join(' ').toLowerCase().includes(q)); })
     .sort((a, b) => (b.sd || '').localeCompare(a.sd || '') || b.id - a.id);
   const P = base.filter(x => x.st == 'Pending');
   $('txk').innerHTML = [['Entries', base.length, ''], ['Pending', P.length, 'Pending'], ['Pending over 15 days', P.filter(x => dDiff(x.sd, td) > 15).length, 'old'], ['Completed', base.filter(x => x.st == 'Completed').length, 'Completed'], ['Rejected', base.filter(x => x.st == 'Rejected').length, 'Rejected']]
@@ -1123,25 +1126,22 @@ function drawTX() {
 // ---- Entry form: many clients / rows at once
 function txBlank(p) { return { c: '', ty: p ? p.ty : '', sd: p ? p.sd : today(), fo: '', sch: '', tg: '', by: p ? p.by : 'a', amt: '', un: '', st: 'Pending', dn: '', rm: '' }; }
 function txNew() {
-  txKind = peV; txRows = [txBlank()]; txRows[0].ty = $('txt').value || '';
-  openM(`<h3>New ${txKind == 'fin' ? 'financial' : 'non-financial'} entries</h3>
-  <p class="note">Add one row per transaction. Use <b>+ Add row</b> for the next client, or <b>Copy</b> to repeat the same client with another scheme.</p>
-  ${txLists()}<div id="txr"></div>
-  <div class="row"><button class="s" onclick="txAdd()">+ Add row</button><span class="note" id="txc"></span></div><br>
-  <button class="p" onclick="txSave()">Save all</button> <button class="s" onclick="closeM()">Cancel</button>`, true);
-  txDraw(); setTimeout(() => { const i = document.querySelector('.tx-c'); if (i) i.focus(); }, 50);
+  txKind = peV; txRows = [txBlank()]; const t = $('txt').value; txRows[0].ty = t || '';
+  txReturn = () => txForm(`New ${txKind == 'fin' ? 'financial' : 'non-financial'} entries`);
+  txReturn(); setTimeout(() => { const i = document.querySelector('.tx-c'); if (i) i.focus(); }, 50);
 }
 function txLists() {
   const sch = [...new Set([...TX.flatMap(x => [x.sch, x.tg]), ...CB.map(b => b.sch)].filter(Boolean))].sort();
-  return `<datalist id="txcl">${C.map(c => `<option value="${esc(cLabel(c))}">${esc(c.g + ' - ' + c.h)}</option>`).join('')}</datalist><datalist id="txsl">${sch.map(s => `<option value="${esc(s)}">`).join('')}</datalist>`;
+  return `<datalist id="txsl">${sch.map(s => `<option value="${esc(s)}">`).join('')}</datalist>`;
 }
 function txRowHtml(r, i, one) {
   const fin = txKind == 'fin', types = fin ? FIN_T : NFT_T, sel = (cls, opts, v, x = '') => `<select class="${cls}" ${x}>${opts.map(o => `<option value="${esc(o[0])}" ${o[0] == v ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
   const f = (lb, body, w = '') => `<div ${w}><label>${lb}</label>${body}</div>`;
   return `<div class="card" style="padding:10px;margin-bottom:10px;border-left:4px solid var(--b)"><div class="row" style="justify-content:space-between;align-items:center"><b>${one ? 'Entry' : 'Row ' + (i + 1)}</b>${one ? '' : `<span><button class="s sm" onclick="txCopy(${i})">Copy</button> ${txRows.length > 1 ? `<button class="s sm d" onclick="txSync();txRows.splice(${i},1);txDraw()">Remove</button>` : ''}</span>`}</div>
   <div class="g" style="margin-top:6px">
-  ${f('Client name', `<input class="tx-c" list="txcl" autocomplete="off" placeholder="Type name or PAN" value="${esc(r.c)}">`, 'style="grid-column:span 2"')}
-  ${f('Transaction', sel('tx-ty', [['', '- Select -'], ...types.map(t => [t, t])], r.ty, 'onchange="txSync();txDraw()"'))}
+  ${f(`Client name <a data-p="clients.add" href="#" style="float:right;font-weight:normal" onclick="txNewClient(${i});return false">+ New client</a>`, `<div style="position:relative"><input class="tx-c" autocomplete="off" placeholder="🔍 Search name, PAN or group..." value="${esc(r.c)}" onfocus="txDD(this)" oninput="txDD(this)" onkeydown="txKey(event,this)" onblur="setTimeout(()=>txDDhide(this),150)"><div class="txdd" style="display:none"></div></div>`, 'style="grid-column:span 2"')}
+  ${f('Transaction', sel('tx-ty', [['', '- Select -'], ...types.map(t => [t, t])], isOth(r.ty) ? 'Other' : r.ty, 'onchange="txSync();txDraw()"'))}
+  ${isOth(r.ty) ? f('Service name', `<input class="tx-ot" placeholder="Write the service name" value="${esc(othName(r.ty))}">`) : '<input class="tx-ot" type="hidden" value="">'}
   ${f('Date of submission', `<input class="tx-sd" type="date" max="${today()}" value="${r.sd}">`)}
   ${f('Folio number', `<input class="tx-fo" placeholder="${fin ? 'Folio no. or NEW' : 'Folio no.'}" value="${esc(r.fo)}">`)}
   ${f(twoSch(r.ty) ? 'Source scheme' : 'Scheme' + (fin ? '' : ' (optional)'), `<input class="tx-sch" list="txsl" autocomplete="off" value="${esc(r.sch)}">`, 'style="grid-column:span 2"')}
@@ -1155,8 +1155,32 @@ function txRowHtml(r, i, one) {
 function txDraw(one) { $('txr').innerHTML = txRows.map((r, i) => txRowHtml(r, i, one)).join(''); const c = $('txc'); if (c) c.textContent = txRows.length + ' row(s)'; }
 function txSync() {
   const g = k => [...document.querySelectorAll('#txr .tx-' + k)].map(x => x.value.trim());
-  const c = g('c'), ty = g('ty'), sd = g('sd'), fo = g('fo'), sch = g('sch'), tg = g('tg'), by = g('by'), q = g('q'), st = g('st'), dn = g('dn'), rm = g('rm');
+  const c = g('c'), ty0 = g('ty'), ot = g('ot'), ty = ty0.map((t, i) => t == 'Other' ? (ot[i] ? 'Other: ' + sp(ot[i]) : 'Other') : t), sd = g('sd'), fo = g('fo'), sch = g('sch'), tg = g('tg'), by = g('by'), q = g('q'), st = g('st'), dn = g('dn'), rm = g('rm');
   txRows = c.map((x, i) => { const r = { c: x, ty: ty[i], sd: sd[i], fo: fo[i], sch: sp(sch[i]), tg: sp(tg[i]), by: by[i] || 'a', amt: '', un: '', st: st[i], dn: dn[i], rm: rm[i] }; r[r.by == 'u' ? 'un' : 'amt'] = q[i]; return r; });
+}
+// Client picker: search Client Master and pick (same list as Change of Broker)
+function txDD(el) {
+  const q = el.value.trim().toLowerCase(), dd = el.nextElementSibling;
+  const L = C.filter(c => !q || [c.n, c.pan, c.g, c.h, c.rm].join(' ').toLowerCase().includes(q) || cLabel(c).toLowerCase() == q).sort((a, b) => a.n.localeCompare(b.n)).slice(0, 8);
+  dd.innerHTML = L.map(c => `<div data-v="${esc(cLabel(c))}" onmousedown="txPick(this)"><b>${esc(c.n)}</b> <span class="note">${c.pan} · ${esc(c.g)} - ${esc(c.h)}${c.rm ? ' · RM ' + esc(c.rm) : ''}</span></div>`).join('') || '<div class="note" style="cursor:default">No client found. Use + New client.</div>';
+  dd.style.display = 'block';
+}
+function txPick(d) { const el = d.parentNode.previousElementSibling; el.value = d.dataset.v; d.parentNode.style.display = 'none'; const card = el.closest('.card'), n = card.querySelector('.tx-ty'); (n.value ? card.querySelector('.tx-fo') : n).focus(); }
+function txDDhide(el) { const dd = el.nextElementSibling; if (dd) dd.style.display = 'none'; }
+function txKey(e, el) { if (e.key == 'Enter') { e.preventDefault(); const f = el.nextElementSibling.querySelector('[data-v]'); if (f) txPick(f); } else if (e.key == 'Escape') txDDhide(el); }
+function txForm(title, btn) {
+  openM(`<h3>${title}</h3>${btn ? '' : `<p class="note">Add one row per transaction. Use <b>+ Add row</b> for the next client, or <b>Copy</b> to repeat the same client with another scheme.</p>`}${txLists()}<div id="txr"></div>
+  ${btn ? '' : `<div class="row"><button class="s" onclick="txAdd()">+ Add row</button><span class="note" id="txc"></span></div><br>`}
+  <button class="p" onclick="${btn || 'txSave()'}">${btn ? 'Update' : 'Save all'}</button> <button class="s" onclick="closeM()">Cancel</button>`, true);
+  txDraw(!!btn);
+}
+let txReturn = null;
+// New client from inside the entry form: onboard, then come back with all rows kept
+function txNewClient(i) {
+  txSync(); const back = txReturn;
+  clientForm(0, {});
+  afterOnb = id => { const c = C.find(x => x.id == id); txRows[i].c = cLabel(c); back(); toast('Client added. Continue the entry.'); };
+  mBack = () => back();
 }
 function txAdd() { txSync(); txRows.push(txBlank(txRows[txRows.length - 1])); txDraw(); const all = document.querySelectorAll('#txr .tx-c'); all[all.length - 1].focus(); }
 function txCopy(i) { txSync(); txRows.splice(i + 1, 0, { ...txRows[i], fo: txRows[i].fo, sch: '', tg: '', amt: '', un: '' }); txDraw(); document.querySelectorAll('#txr .tx-sch')[i + 1].focus(); }
@@ -1167,6 +1191,7 @@ function txCheck(r, n) {
   if (!r.c) return n + ': choose the client.';
   if (!c) return n + ': client "' + r.c + '" not found in Client Master. Pick from the list.';
   if (!r.ty) return n + ': choose the transaction.';
+  if (r.ty == 'Other') return n + ': write the service name for Other.';
   if (!r.sd) return n + ': enter the date of submission.';
   if (r.sd > today()) return n + ': date of submission cannot be in the future.';
   if (fin && !r.fo) return n + ': enter the folio number (or NEW).';
@@ -1198,8 +1223,7 @@ function txSave() {
 function txEdit(id) {
   const x = TX.find(y => y.id == id), c = C.find(y => y.id == x.c); txKind = x.k;
   txRows = [{ ...x, c: cLabel(c), by: txU(x) ? 'u' : 'a', amt: x.amt === null ? '' : x.amt, un: x.un === null ? '' : x.un, dn: x.dn || '' }];
-  openM(`<h3>Edit entry - ${esc(c.n)}</h3>${txLists()}<div id="txr"></div><button class="p" onclick="txUpd(${id})">Update</button> <button class="s" onclick="closeM()">Cancel</button>`, true);
-  txDraw(true);
+  txReturn = () => txForm('Edit entry - ' + esc(c.n), `txUpd(${id})`); txReturn();
 }
 function txUpd(id) { txSync(); const e = txCheck(txRows[0], 'Entry'); if (e) return alert(e); Object.assign(TX.find(y => y.id == id), txRec(txRows[0])); closeM(); drawTX(); toast('Entry updated'); }
 function txDone(id) {
